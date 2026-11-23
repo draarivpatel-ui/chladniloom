@@ -39,8 +39,9 @@ const PRESETS = [
   { name: 'Cathedral Rose (5,8)', apply: () => setMode('square', { m: 5, n: 8, a: 1, b: 1, material: 'glass' }) },
   { name: 'Aluminum Floret (2,3)', apply: () => setMode('square', { m: 2, n: 3, a: 1, b: 1, material: 'aluminum' }) },
   { name: 'Circular Diatom (6,2)', apply: () => setMode('circular', { circN: 6, circS: 2, material: 'glass' }) },
-  { name: 'Pendulum 3:2 Minor Fifth', apply: () => setMode('harmonograph', { p: 3, q: 2 }) },
-  { name: 'Lissajous 4:3 Perfect Fourth', apply: () => setMode('lissajous', { p: 4, q: 3 }) },
+  { name: 'Pendulum 3:2 Minor Fifth', apply: () => setMode('harmonograph', { p: 3, q: 2, phase: Math.PI / 2 }) },
+  // At phase pi/2 a 4:3 figure collapses onto a Chebyshev arc; pi/4 shows the full knot.
+  { name: 'Lissajous 4:3 Perfect Fourth', apply: () => setMode('lissajous', { p: 4, q: 3, phase: Math.PI / 4 }) },
   { name: 'Gielis Star Orchid', apply: () => setMode('superformula', { sf: { m: 5, a: 1, b: 1, n1: 2, n2: 7, n3: 7 } }) },
 ];
 
@@ -49,9 +50,9 @@ const isPlateMode = () => state.mode === 'square' || state.mode === 'circular';
 // Plate finish per material: the resting surface and the sheen at antinodes.
 // Kept dark on purpose so the ivory sand is always the brightest thing on the plate.
 const PLATE_FINISH = {
-  brass: { base: [24, 19, 12], sheen: [110, 85, 42] },
-  aluminum: { base: [17, 19, 23], sheen: [94, 103, 114] },
-  spruce: { base: [24, 17, 12], sheen: [114, 80, 47] },
+  brass: { base: [24, 18, 8], sheen: [124, 94, 30] },     // saturated polished gold
+  aluminum: { base: [17, 19, 23], sheen: [94, 103, 114] }, // cool anodized grey
+  spruce: { base: [22, 19, 16], sheen: [106, 92, 72] },    // pale blond tonewood
   glass: { base: [11, 18, 20], sheen: [42, 80, 82] },
 };
 const GALLERY_GROUND = '#0f1013';
@@ -90,7 +91,7 @@ function artworkPolylines() {
     case 'lissajous':
       return lissajousPolyline({ p: state.p, q: state.q, phase: state.phase });
     case 'harmonograph':
-      return harmonographPolyline({ p: state.p, q: state.q, phase: state.phase, d1: state.decay, d2: state.decay, d3: state.decay, d4: state.decay });
+      return harmonographPolyline({ p: state.p, q: state.q, phase: state.phase, d1: state.decay, d2: state.decay, d3: state.decay, d4: state.decay, samplesPerTurn: 180 });
     case 'superformula':
       return superformulaPolyline(state.sf);
     default:
@@ -355,6 +356,8 @@ function refreshTelemetry() {
     hz = `${(110 * lobes / g * g).toFixed(0)} / ${(110 * verticals).toFixed(0)} Hz`;
   } else {
     symmetry = `${state.sf.m}-fold`;
+    // The Gielis mode plays a fixed-base partial set; show the tone it sounds.
+    hz = `${eigenmodeFrequencies({ mode: 'superformula', sfM: state.sf.m }).fundamental.toFixed(0)} Hz`;
   }
 
   const { triangles } = buildReliefTriangles({ heightFn: reliefHeightFn(), grid: STL_GRID });

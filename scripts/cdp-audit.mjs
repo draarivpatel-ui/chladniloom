@@ -141,8 +141,10 @@ async function realClick(selector) {
 
 const overflow = () => evalJs(`Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) <= window.innerWidth`);
 
-async function shot(name) {
-  await evalJs(`(() => { window.scrollTo(0, 0); const p = document.querySelector('.panel'); if (p) p.scrollTop = 0; })()`);
+async function shot(name, { keepScroll = false } = {}) {
+  // Park the pointer in the header so no hover state lands in the capture.
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 }, S);
+  if (!keepScroll) await evalJs(`(() => { window.scrollTo(0, 0); const p = document.querySelector('.panel'); if (p) p.scrollTop = 0; })()`);
   await sleep(120);
   const { data } = await send('Page.captureScreenshot', { format: 'png' }, S);
   const file = join(SHOTS, name);
@@ -168,6 +170,7 @@ try {
   check('canvas initialized', canvasOk === true);
   const telemetry = await evalJs(`document.getElementById('tele-tris').textContent`);
   check('telemetry populated', /[0-9]/.test(telemetry || ''), `tris=${telemetry}`);
+  await shot('desktop-1440x900.png'); // the first view a visitor sees, before any input
 
   // Exercise all 8 presets with real mouse clicks.
   for (let i = 0; i < 8; i++) {
@@ -208,7 +211,6 @@ try {
   await sleep(2200); // binary STL build + download
 
   check('no horizontal overflow (1440)', (await overflow()) === true);
-  await shot('desktop-1440x900.png');
   await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false }, S);
   await sleep(700);
   await shot('desktop-1600x1000.png');
@@ -225,6 +227,15 @@ try {
   await realClick('.preset-btn:nth-of-type(5)');
   await sleep(2600);
   await shot('circular-1600x1000.png');
+  await realClick('.preset-btn:nth-of-type(4)');
+  await sleep(2600);
+  await shot('aluminum-1600x1000.png');
+  await realClick('.preset-btn:nth-of-type(7)');
+  await sleep(2600);
+  await shot('lissajous-1600x1000.png');
+  await realClick('.preset-btn:nth-of-type(8)');
+  await sleep(2600);
+  await shot('gielis-1600x1000.png');
 
   // ---------- mobile viewport ----------
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }, S);
@@ -232,6 +243,9 @@ try {
   await sleep(1400);
   check('no horizontal overflow (390)', (await overflow()) === true);
   await shot('mobile-390x844.png');
+  await evalJs(`document.querySelector('.panel').scrollIntoView({ block: 'start' })`);
+  await sleep(300);
+  await shot('mobile-controls-390x844.png', { keepScroll: true });
   // A real tap on a preset at mobile size.
   check('mobile preset tap', await realClick('.preset-btn:nth-of-type(2)'));
   await sleep(500);

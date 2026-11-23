@@ -17,7 +17,7 @@
   --line: rgba(232, 213, 181, 0.10);
   --line-mid: rgba(232, 213, 181, 0.18);
   --line-strong: rgba(212, 180, 131, 0.42);
-  --mat: #c89a6a;
+  --mat: #cdb994;
 
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: "Avenir Next", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -28,9 +28,9 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-body[data-material="brass"] { --mat: #d1a75a; }
+body[data-material="brass"] { --mat: #d9a53f; }
 body[data-material="aluminum"] { --mat: #aeb8c2; }
-body[data-material="spruce"] { --mat: #c89a6a; }
+body[data-material="spruce"] { --mat: #cdb994; }
 body[data-material="glass"] { --mat: #8ec4c0; }
 body[data-mode="harmonograph"],
 body[data-mode="lissajous"],
