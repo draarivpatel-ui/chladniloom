@@ -178,8 +178,11 @@
     "chladniloom-square-medallion.stl"
   ],
   "screenshots": [
+    "docs/screenshots/desktop-1440x900.png",
     "docs/screenshots/desktop-1600x1000.png",
     "docs/screenshots/harmonograph-1600x1000.png",
+    "docs/screenshots/brass-1600x1000.png",
+    "docs/screenshots/circular-1600x1000.png",
     "docs/screenshots/mobile-390x844.png"
   ],
   "consoleErrors": [],

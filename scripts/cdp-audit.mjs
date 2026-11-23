@@ -2,8 +2,11 @@
 // Boots a throwaway headless Chrome, serves the repo over a loopback static
 // server, drives real mouse input across presets/modes/export buttons, and
 // verifies: 0 console errors, 0 uncaught exceptions, 0 horizontal overflow,
-// downloads strictly inside /tmp/chladniloom-l35-<pid>/downloads, and 0 new
-// files in ~/Downloads. Screenshots land in docs/screenshots/.
+// downloads strictly inside /tmp/chladniloom-ui-<pid>/downloads (override the
+// folder with CHLADNILOOM_AUDIT_TMP), and 0 new files in ~/Downloads. Every
+// click scrolls its target into view and hit-tests the point first, so a PASS
+// means the press really landed. Screenshots land in docs/screenshots/. The
+// temp folder (profile + downloads) is deleted when the run ends.
 
 import { spawn, execFileSync } from 'node:child_process';
 import http from 'node:http';
@@ -15,7 +18,7 @@ import { homedir } from 'node:os';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const TMP = `/tmp/chladniloom-l35-${process.pid}`;
+const TMP = process.env.CHLADNILOOM_AUDIT_TMP || `/tmp/chladniloom-ui-${process.pid}`;
 const DL = join(TMP, 'downloads');
 const HOME_DL = join(homedir(), 'Downloads');
 const SHOTS = join(ROOT, 'docs', 'screenshots');
@@ -116,8 +119,17 @@ await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: DL 
 const evalJs = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true }, S)).result?.value;
 
 async function realClick(selector) {
-  const rect = await evalJs(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; const r = el.getBoundingClientRect(); return {x: r.x + r.width/2, y: r.y + r.height/2, w: r.width, h: r.height}; })()`);
-  if (!rect) return false;
+  // Scroll the target into view, then confirm the press point really hits it.
+  const rect = await evalJs(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) return null;
+    el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    const r = el.getBoundingClientRect();
+    const x = r.x + r.width / 2, y = r.y + r.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    return { x, y, w: r.width, h: r.height, hit: !!hit && (hit === el || el.contains(hit) || (hit.control === el)) };
+  })()`);
+  if (!rect || !rect.hit || rect.w === 0 || rect.h === 0) return false;
   for (const type of ['mousePressed', 'mouseReleased']) {
     await send('Input.dispatchMouseEvent', {
       type, x: rect.x, y: rect.y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1,
@@ -130,10 +142,12 @@ async function realClick(selector) {
 const overflow = () => evalJs(`Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) <= window.innerWidth`);
 
 async function shot(name) {
+  await evalJs(`(() => { window.scrollTo(0, 0); const p = document.querySelector('.panel'); if (p) p.scrollTop = 0; })()`);
+  await sleep(120);
   const { data } = await send('Page.captureScreenshot', { format: 'png' }, S);
   const file = join(SHOTS, name);
   await writeFile(file, Buffer.from(data, 'base64'));
-  results.screenshots.push(file);
+  results.screenshots.push(`docs/screenshots/${name}`);
   console.log(`shot  ${name}`);
 }
 
@@ -194,6 +208,7 @@ try {
   await sleep(2200); // binary STL build + download
 
   check('no horizontal overflow (1440)', (await overflow()) === true);
+  await shot('desktop-1440x900.png');
   await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false }, S);
   await sleep(700);
   await shot('desktop-1600x1000.png');
@@ -202,6 +217,14 @@ try {
   await realClick('.mode-btn[data-mode="harmonograph"]');
   await sleep(2600);
   await shot('harmonograph-1600x1000.png');
+
+  // Two more gallery views: a brass square plate and the circular glass diatom.
+  await realClick('.preset-btn:nth-of-type(2)');
+  await sleep(2600);
+  await shot('brass-1600x1000.png');
+  await realClick('.preset-btn:nth-of-type(5)');
+  await sleep(2600);
+  await shot('circular-1600x1000.png');
 
   // ---------- mobile viewport ----------
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }, S);
@@ -248,6 +271,8 @@ try {
   try { chrome.kill('SIGKILL'); } catch {}
   try { server.close(); } catch {}
   try { execFileSync('pkill', ['-f', `user-data-dir=${join(TMP, 'profile')}`]); } catch {}
+  await sleep(400);
+  try { await rm(TMP, { recursive: true, force: true }); } catch {}
   console.log(JSON.stringify(results.summary));
   process.exit(fails.length ? 1 : 0);
 }

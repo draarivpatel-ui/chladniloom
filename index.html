@@ -3,27 +3,68 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0e11">
 <title>ChladniLoom</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-material="spruce" data-mode="square">
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-tone" viewBox="0 0 20 20">
+    <path d="M3 8v4h3l4 3.5v-11L6 8H3z"/>
+    <path d="M13 7.2c.9.8 1.4 1.7 1.4 2.8s-.5 2-1.4 2.8M15.4 5c1.5 1.3 2.3 3 2.3 5s-.8 3.7-2.3 5"/>
+  </symbol>
+  <symbol id="i-svg" viewBox="0 0 20 20">
+    <path d="M3 15.5c2.5-6 5-6 7-3s4.5 3 7-3"/>
+    <circle cx="3" cy="15.5" r="1.2"/>
+    <circle cx="17" cy="9.5" r="1.2"/>
+    <path d="M12.5 3.5l3 3M11 5l3 3-5.5 5.5H5.5v-3L11 5z" opacity=".55"/>
+  </symbol>
+  <symbol id="i-stl" viewBox="0 0 20 20">
+    <path d="M10 2.8l6.3 3.6v7.2L10 17.2l-6.3-3.6V6.4L10 2.8z"/>
+    <path d="M3.7 6.4L10 10l6.3-3.6M10 10v7.2"/>
+  </symbol>
+</svg>
+
 <header class="topbar">
   <h1>ChladniLoom</h1>
-  <div class="topbar-actions">
-    <button id="btn-tone" class="btn" type="button" title="Play the derived eigenmode tone (A)">Play Eigenmode Tone</button>
-    <button id="btn-svg" class="btn" type="button" title="Download pen-plotter SVG (S)">Export SVG</button>
-    <button id="btn-stl" class="btn btn-primary" type="button" title="Download watertight binary STL (T)">Export STL</button>
+  <div class="topbar-actions" role="group" aria-label="Fabrication exports">
+    <button id="btn-tone" class="btn btn-quiet" type="button" title="Play the derived eigenmode tone (A)">
+      <svg class="ico" aria-hidden="true"><use href="#i-tone"/></svg><span>Eigenmode tone</span>
+    </button>
+    <button id="btn-svg" class="btn" type="button" title="Download pen-plotter SVG (S)">
+      <svg class="ico" aria-hidden="true"><use href="#i-svg"/></svg><span>Plotter SVG</span>
+    </button>
+    <button id="btn-stl" class="btn btn-primary" type="button" title="Download watertight binary STL relief (T)">
+      <svg class="ico" aria-hidden="true"><use href="#i-stl"/></svg><span>Relief STL</span>
+    </button>
   </div>
 </header>
 
 <main class="studio">
   <section class="stage" aria-label="Simulation canvas">
-    <canvas id="stage" width="900" height="900"></canvas>
-    <div class="stage-overlay">
-      <span id="overlay-mode" class="chip">Square plate</span>
-      <span id="overlay-status" class="chip chip-dim">running</span>
+    <div class="plinth">
+      <div class="plate-frame">
+        <canvas id="stage" width="900" height="900" aria-label="Vibrating plate with sand settling on its nodal lines"></canvas>
+        <div class="stage-overlay">
+          <span id="overlay-status" class="chip chip-dim">running</span>
+        </div>
+      </div>
     </div>
+
+    <aside class="placard" aria-label="Telemetry">
+      <h2 id="overlay-mode" class="placard-title">Square plate</h2>
+      <dl class="placard-data">
+        <div class="tele tele-wide"><dt class="tele-label">Eigenmode</dt><dd id="tele-mode" class="tele-val">-</dd></div>
+        <div class="tele tele-hero"><dt class="tele-label">Resonance</dt><dd id="tele-hz" class="tele-val">-</dd></div>
+        <div class="tele"><dt class="tele-label">Material</dt><dd id="tele-material" class="tele-val tele-text">-</dd></div>
+        <div class="tele"><dt class="tele-label">Symmetry order</dt><dd id="tele-symmetry" class="tele-val">-</dd></div>
+        <div class="tele"><dt class="tele-label">Nodal coverage</dt><dd id="tele-coverage" class="tele-val">-</dd></div>
+        <div class="tele"><dt class="tele-label">STL triangles</dt><dd id="tele-tris" class="tele-val">-</dd></div>
+        <div class="tele"><dt class="tele-label">Est. filament</dt><dd id="tele-filament" class="tele-val">-</dd></div>
+      </dl>
+    </aside>
   </section>
 
   <aside class="panel" aria-label="Controls">
@@ -42,7 +83,7 @@
 
     <section class="group" id="grp-plate" aria-label="Plate physics">
       <h2>Plate physics</h2>
-      <label class="row">
+      <label class="row row-select">
         <span>Material</span>
         <select id="sel-material"></select>
       </label>
@@ -126,9 +167,9 @@
 
     <section class="group" aria-label="Layers">
       <h2>Layers</h2>
-      <label class="check"><input id="chk-heat" type="checkbox" checked> Amplitude heatmap</label>
-      <label class="check"><input id="chk-contour" type="checkbox" checked> Nodal contours</label>
-      <label class="check"><input id="chk-sand" type="checkbox" checked> Sand grains</label>
+      <label class="check"><input id="chk-heat" type="checkbox" role="switch" checked><span>Amplitude heatmap</span></label>
+      <label class="check"><input id="chk-contour" type="checkbox" role="switch" checked><span>Nodal contours</span></label>
+      <label class="check"><input id="chk-sand" type="checkbox" role="switch" checked><span>Sand grains</span></label>
     </section>
 
     <section class="group" aria-label="Actions">
@@ -137,17 +178,19 @@
         <button id="btn-pause" class="btn" type="button" title="Pause (Space)">Pause</button>
       </div>
     </section>
+
+    <footer class="telemetry keys" aria-label="Keyboard">
+      <dl>
+        <div><dt><kbd>1</kbd> to <kbd>8</kbd></dt><dd>Preset</dd></div>
+        <div><dt><kbd>S</kbd></dt><dd>Plotter SVG</dd></div>
+        <div><dt><kbd>T</kbd></dt><dd>Relief STL</dd></div>
+        <div><dt><kbd>A</kbd></dt><dd>Tone</dd></div>
+        <div><dt><kbd>Space</kbd></dt><dd>Pause</dd></div>
+        <div><dt><kbd>R</kbd></dt><dd>Re-scatter</dd></div>
+      </dl>
+    </footer>
   </aside>
 </main>
-
-<footer class="telemetry" aria-label="Telemetry">
-  <div class="tele"><span class="tele-label">Nodal coverage</span><span id="tele-coverage" class="tele-val">-</span></div>
-  <div class="tele"><span class="tele-label">Symmetry order</span><span id="tele-symmetry" class="tele-val">-</span></div>
-  <div class="tele"><span class="tele-label">Resonance</span><span id="tele-hz" class="tele-val">-</span></div>
-  <div class="tele"><span class="tele-label">STL triangles</span><span id="tele-tris" class="tele-val">-</span></div>
-  <div class="tele"><span class="tele-label">Est. filament</span><span id="tele-filament" class="tele-val">-</span></div>
-  <div class="tele tele-keys"><span class="tele-label">Keys</span><span class="tele-val">1-8 preset, S svg, T stl, A tone, Space pause, R scatter</span></div>
-</footer>
 
 <noscript>ChladniLoom needs JavaScript to run its physics engine.</noscript>
 <script type="module" src="src/app.js"></script>

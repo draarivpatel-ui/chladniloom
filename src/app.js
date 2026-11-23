@@ -46,6 +46,19 @@ const PRESETS = [
 
 const isPlateMode = () => state.mode === 'square' || state.mode === 'circular';
 
+// Plate finish per material: the resting surface and the sheen at antinodes.
+// Kept dark on purpose so the ivory sand is always the brightest thing on the plate.
+const PLATE_FINISH = {
+  brass: { base: [24, 19, 12], sheen: [110, 85, 42] },
+  aluminum: { base: [17, 19, 23], sheen: [94, 103, 114] },
+  spruce: { base: [24, 17, 12], sheen: [114, 80, 47] },
+  glass: { base: [11, 18, 20], sheen: [42, 80, 82] },
+};
+const GALLERY_GROUND = '#0f1013';
+const finish = () => PLATE_FINISH[state.material] || PLATE_FINISH.spruce;
+const rgb = ([r, g, b]) => `rgb(${r},${g},${b})`;
+const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 // Scalar displacement field for the active mode on the unit square.
 function fieldFn() {
   if (state.mode === 'circular') {
@@ -135,11 +148,12 @@ function renderHeatmap() {
   }
   max = max || 1;
   const d = img.data;
+  const { base, sheen } = finish();
   for (let k = 0; k < vals.length; k++) {
-    const t = Math.pow(vals[k] / max, 0.55);
-    d[k * 4] = 16 + 206 * t;       // deep indigo to ember brass
-    d[k * 4 + 1] = 18 + 162 * t;
-    d[k * 4 + 2] = 30 + 66 * t;
+    const t = Math.pow(vals[k] / max, 0.75); // anodized sheen rising toward the antinodes
+    d[k * 4] = base[0] + (sheen[0] - base[0]) * t;
+    d[k * 4 + 1] = base[1] + (sheen[1] - base[1]) * t;
+    d[k * 4 + 2] = base[2] + (sheen[2] - base[2]) * t;
     d[k * 4 + 3] = 255;
   }
   hctx.putImageData(img, 0, 0);
@@ -186,22 +200,53 @@ function confineSandToDisk() {
 const trace = { pts: [], head: 0, hold: 0 };
 function resetTrace() {
   trace.pts = artworkPolylines().flatMap((l) => [...l.points, l.closed ? l.points[0] : null].filter(Boolean));
-  trace.head = 0;
+  trace.head = reduceMotion ? trace.pts.length : 0;
   trace.hold = 0;
+}
+
+// A single warm spotlight from the upper left, cached per canvas size.
+const light = { w: 0, grad: null };
+function spotlight(W, H) {
+  if (light.w !== W || !light.grad) {
+    const g = ctx.createRadialGradient(W * 0.38, H * 0.3, W * 0.04, W * 0.5, H * 0.5, W * 0.78);
+    g.addColorStop(0, 'rgba(255,240,214,0.10)');
+    g.addColorStop(0.45, 'rgba(255,240,214,0.02)');
+    g.addColorStop(1, 'rgba(0,0,0,0.42)');
+    light.w = W;
+    light.grad = g;
+  }
+  ctx.fillStyle = light.grad;
+  ctx.fillRect(0, 0, W, H);
 }
 
 function drawFrame() {
   const W = canvas.width, H = canvas.height;
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#0d1017';
+  ctx.fillStyle = isPlateMode() ? rgb(finish().base) : GALLERY_GROUND;
   ctx.fillRect(0, 0, W, H);
 
   if (isPlateMode()) {
     if (state.dirtyField) { renderHeatmap(); state.dirtyField = false; }
     if (state.dirtyContours) { recomputeContours(); state.dirtyContours = false; }
     if (state.showHeat) ctx.drawImage(heat, 0, 0, W, H);
+    if (state.mode === 'circular') {
+      // Everything outside the disk is the gallery wall, not plate.
+      ctx.fillStyle = GALLERY_GROUND;
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.arc(W / 2, H / 2, W / 2 - 1, 0, Math.PI * 2, true);
+      ctx.fill();
+    }
+    spotlight(W, H);
     if (state.showContour) {
-      ctx.strokeStyle = 'rgba(212,169,92,0.85)';
+      ctx.save();
+      if (state.mode === 'circular') {
+        // Keep the nodal hairlines on the plate; the rim is drawn separately.
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, W / 2 - 3, 0, Math.PI * 2);
+        ctx.clip();
+      }
+      ctx.strokeStyle = 'rgba(232,213,181,0.42)';
       ctx.lineWidth = Math.max(1, W / 900);
       ctx.beginPath();
       for (const { points, closed } of contours) {
@@ -210,34 +255,37 @@ function drawFrame() {
         if (closed) ctx.closePath();
       }
       ctx.stroke();
+      ctx.restore();
     }
     if (state.mode === 'circular') {
-      ctx.strokeStyle = 'rgba(233,228,216,0.35)';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(212,180,131,0.55)';
+      ctx.lineWidth = Math.max(1.5, W / 600);
       ctx.beginPath();
       ctx.arc(W / 2, H / 2, W / 2 - 1, 0, Math.PI * 2);
       ctx.stroke();
     }
     if (sand && state.showSand) {
-      ctx.fillStyle = 'rgba(233,228,216,0.8)';
+      // Quartz sand in two tones: bright ivory grains and warmer gold grains.
       const s = Math.max(1.2, W / 700);
-      for (let i = 0; i < sand.count; i++) {
-        ctx.fillRect(sand.x[i] * W, sand.y[i] * H, s, s);
-      }
+      ctx.fillStyle = 'rgba(248,239,220,0.94)';
+      for (let i = 0; i < sand.count; i += 2) ctx.fillRect(sand.x[i] * W, sand.y[i] * H, s, s);
+      ctx.fillStyle = 'rgba(232,204,152,0.86)';
+      for (let i = 1; i < sand.count; i += 2) ctx.fillRect(sand.x[i] * W, sand.y[i] * H, s, s);
     }
   } else {
     // Parametric modes: dark ground plus an advancing brass trace.
     if (state.dirtyContours || trace.pts.length === 0) { resetTrace(); state.dirtyContours = false; }
-    ctx.strokeStyle = 'rgba(212,169,92,0.16)';
+    spotlight(W, H);
+    ctx.strokeStyle = 'rgba(212,180,131,0.16)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (const [x, y] of trace.pts) ctx.lineTo(x * W, y * H);
     ctx.stroke();
     const head = Math.min(trace.head, trace.pts.length);
     if (head > 1) {
-      ctx.strokeStyle = '#d4a95c';
+      ctx.strokeStyle = '#d4b483';
       ctx.lineWidth = Math.max(1.4, W / 640);
-      ctx.shadowColor = 'rgba(212,169,92,0.6)';
+      ctx.shadowColor = 'rgba(212,180,131,0.55)';
       ctx.shadowBlur = 12;
       ctx.beginPath();
       ctx.moveTo(trace.pts[0][0] * W, trace.pts[0][1] * H);
@@ -245,7 +293,7 @@ function drawFrame() {
       ctx.stroke();
       ctx.shadowBlur = 0;
       const [hx, hy] = trace.pts[head - 1];
-      ctx.fillStyle = '#e9e4d8';
+      ctx.fillStyle = '#f4ead6';
       ctx.beginPath();
       ctx.arc(hx * W, hy * H, Math.max(2.5, W / 300), 0, Math.PI * 2);
       ctx.fill();
@@ -261,7 +309,7 @@ function tick() {
     } else if (!isPlateMode() && trace.pts.length) {
       if (trace.head < trace.pts.length) {
         trace.head += Math.max(2, Math.round(trace.pts.length / 140));
-      } else if (++trace.hold > 100) {
+      } else if (!reduceMotion && ++trace.hold > 100) {
         resetTrace();
       }
     }
@@ -285,7 +333,12 @@ function refreshTelemetry() {
   if (key === meshCache.key && meshCache.stats) return;
   meshCache.key = key;
 
-  let coverage = '-', symmetry = '-', hz = '-';
+  let coverage = '-', symmetry = '-', hz = '-', eigen = '-', material = '-';
+  if (isPlateMode()) material = PLATE_MATERIALS[state.material].label;
+  if (state.mode === 'square') eigen = `(m, n) = (${state.m}, ${state.n})`;
+  else if (state.mode === 'circular') eigen = `(n, s) = (${state.circN}, ${state.circS})`;
+  else if (state.mode === 'superformula') eigen = `m = ${state.sf.m}`;
+  else eigen = `p:q = ${state.p}:${state.q}`;
   if (state.mode === 'square' || state.mode === 'circular') {
     coverage = `${(nodalCoverage(fieldFn(), 90, 0.08) * 100).toFixed(1)}%`;
   }
@@ -308,6 +361,8 @@ function refreshTelemetry() {
   const stats = analyzeMesh(triangles);
   meshCache.stats = stats;
 
+  $('tele-mode').textContent = eigen;
+  $('tele-material').textContent = material;
   $('tele-coverage').textContent = coverage;
   $('tele-symmetry').textContent = symmetry;
   $('tele-hz').textContent = hz;
@@ -341,7 +396,18 @@ function setMode(mode, patch = {}) {
   updateModeUI();
 }
 
+function syncSurface() {
+  document.body.dataset.mode = state.mode;
+  document.body.dataset.material = state.material;
+}
+
+function setActivePreset(index) {
+  const wrap = $('presets');
+  [...wrap.children].forEach((x, i) => x.classList.toggle('is-active', i === index));
+}
+
 function updateModeUI() {
+  syncSurface();
   const labels = { square: 'Square plate', circular: 'Circular plate', harmonograph: 'Damped pendulum', lissajous: 'Lissajous', superformula: 'Gielis superformula' };
   $('overlay-mode').textContent = labels[state.mode];
   for (const b of document.querySelectorAll('.mode-btn')) {
@@ -372,6 +438,14 @@ function syncControls() {
   $('rng-sfn1').value = state.sf.n1; $('out-sfn1').textContent = state.sf.n1.toFixed(1);
   $('rng-sfn2').value = state.sf.n2; $('out-sfn2').textContent = state.sf.n2.toFixed(1);
   $('sel-material').value = state.material;
+  for (const r of document.querySelectorAll('input[type="range"]')) paintRange(r);
+}
+
+// Brass fill up to the thumb on the precision sliders.
+function paintRange(el) {
+  const min = parseFloat(el.min), max = parseFloat(el.max), v = parseFloat(el.value);
+  const pct = max > min ? ((v - min) / (max - min)) * 100 : 0;
+  el.style.setProperty('--fill', `${pct.toFixed(2)}%`);
 }
 
 function buildControls() {
@@ -381,13 +455,20 @@ function buildControls() {
     o.value = k; o.textContent = PLATE_MATERIALS[k].label;
     sel.appendChild(o);
   }
-  sel.addEventListener('change', () => { state.material = sel.value; markDirty(); });
+  sel.addEventListener('change', () => {
+    state.material = sel.value;
+    syncSurface();
+    setActivePreset(-1);
+    markDirty(true);
+  });
 
   const bind = (id, out, fn, fmt = (v) => v) => {
     const el = $(id);
     el.addEventListener('input', () => {
       const v = parseFloat(el.value);
       $(out).textContent = fmt(v);
+      paintRange(el);
+      setActivePreset(-1);
       fn(v);
     });
   };
@@ -414,7 +495,7 @@ function buildControls() {
   $('chk-sand').addEventListener('change', (e) => { state.showSand = e.target.checked; });
 
   for (const b of document.querySelectorAll('.mode-btn')) {
-    b.addEventListener('click', () => setMode(b.dataset.mode));
+    b.addEventListener('click', () => { setActivePreset(-1); setMode(b.dataset.mode); });
   }
 
   const wrap = $('presets');
@@ -422,11 +503,17 @@ function buildControls() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'preset-btn';
-    b.textContent = `${i + 1}. ${p.name}`;
+    b.title = `${p.name} (key ${i + 1})`;
+    const key = document.createElement('span');
+    key.className = 'preset-key';
+    key.textContent = String(i + 1);
+    const name = document.createElement('span');
+    name.className = 'preset-name';
+    name.textContent = p.name;
+    b.append(key, name);
     b.addEventListener('click', () => {
       p.apply();
-      for (const x of wrap.children) x.classList.remove('is-active');
-      b.classList.add('is-active');
+      setActivePreset(i);
     });
     wrap.appendChild(b);
   });
@@ -440,7 +527,7 @@ function buildControls() {
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     const k = e.key;
-    if (k >= '1' && k <= '8') { PRESETS[+k - 1].apply(); }
+    if (k >= '1' && k <= '8') { PRESETS[+k - 1].apply(); setActivePreset(+k - 1); }
     else if (k === 's' || k === 'S') exportSvg();
     else if (k === 't' || k === 'T') exportStl();
     else if (k === 'a' || k === 'A') playTone();
@@ -520,6 +607,7 @@ window.addEventListener('resize', resize);
 buildControls();
 syncControls();
 updateModeUI();
+setActivePreset(0); // the default state is preset 1
 resetSand();
 resize();
 markDirty(true);
