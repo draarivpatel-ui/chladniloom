@@ -1,0 +1,197 @@
+{
+  "checks": [
+    {
+      "name": "page load event",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "document title",
+      "pass": true,
+      "detail": "ChladniLoom"
+    },
+    {
+      "name": "canvas initialized",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "telemetry populated",
+      "pass": true,
+      "detail": "tris=9,600"
+    },
+    {
+      "name": "preset 1 click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "preset 2 click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "preset 3 click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "preset 4 click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "preset 5 click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "preset 6 click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "preset 7 click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "preset 8 click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mode tab circular",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mode tab harmonograph",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mode tab lissajous",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mode tab superformula",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mode tab square",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "layer toggles round-trip",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "scatter click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pause click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "resume click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tone click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "export svg click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "export stl click",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow (1440)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow (390)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile preset tap",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "downloads routed to tmp dir",
+      "pass": true,
+      "detail": "chladniloom-square-m2-n3.svg, chladniloom-square-medallion.stl"
+    },
+    {
+      "name": "svg download landed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "stl download landed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "stl binary well-formed",
+      "pass": true,
+      "detail": "9600 tris, 480084B"
+    },
+    {
+      "name": "zero new files in ~/Downloads",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "zero console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "zero uncaught exceptions",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "exceptions": [],
+  "downloads": [
+    "chladniloom-square-m2-n3.svg",
+    "chladniloom-square-medallion.stl"
+  ],
+  "screenshots": [
+    "docs/screenshots/desktop-1600x1000.png",
+    "docs/screenshots/harmonograph-1600x1000.png",
+    "docs/screenshots/mobile-390x844.png"
+  ],
+  "consoleErrors": [],
+  "summary": {
+    "checks": 34,
+    "passed": 34,
+    "failed": 0,
+    "consoleErrors": 0,
+    "exceptions": 0,
+    "downloads": [
+      "chladniloom-square-m2-n3.svg",
+      "chladniloom-square-medallion.stl"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "chladniloom",
+  "version": "1.0.0",
+  "description": "Interactive acoustic-sculpture web studio: Chladni plate eigenmodes, harmonograph and superformula companion modes, pen-plotter SVG and watertight binary STL exporters.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "audit": "node scripts/cdp-audit.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "license": "MIT",
+  "author": "draarivpatel-ui",
+  "keywords": [
+    "chladni",
+    "generative-art",
+    "web-audio",
+    "stl",
+    "svg",
+    "pen-plotter",
+    "science-art"
+  ]
+}

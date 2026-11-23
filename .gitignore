@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+*.log
+/tmp/
+dist/
+coverage/
+.audit-tmp/
+
+# voice-clone media kept local only
+*.wav
+demo/*.mp4
+voice-ref.txt

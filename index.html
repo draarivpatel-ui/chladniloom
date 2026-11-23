@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChladniLoom</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>ChladniLoom</h1>
+  <div class="topbar-actions">
+    <button id="btn-tone" class="btn" type="button" title="Play the derived eigenmode tone (A)">Play Eigenmode Tone</button>
+    <button id="btn-svg" class="btn" type="button" title="Download pen-plotter SVG (S)">Export SVG</button>
+    <button id="btn-stl" class="btn btn-primary" type="button" title="Download watertight binary STL (T)">Export STL</button>
+  </div>
+</header>
+
+<main class="studio">
+  <section class="stage" aria-label="Simulation canvas">
+    <canvas id="stage" width="900" height="900"></canvas>
+    <div class="stage-overlay">
+      <span id="overlay-mode" class="chip">Square plate</span>
+      <span id="overlay-status" class="chip chip-dim">running</span>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="Controls">
+    <nav class="modes" aria-label="Mode">
+      <button class="mode-btn is-active" data-mode="square" type="button">Square</button>
+      <button class="mode-btn" data-mode="circular" type="button">Circular</button>
+      <button class="mode-btn" data-mode="harmonograph" type="button">Pendulum</button>
+      <button class="mode-btn" data-mode="lissajous" type="button">Lissajous</button>
+      <button class="mode-btn" data-mode="superformula" type="button">Gielis</button>
+    </nav>
+
+    <section class="group" aria-label="Presets">
+      <h2>Presets</h2>
+      <div id="presets" class="presets"></div>
+    </section>
+
+    <section class="group" id="grp-plate" aria-label="Plate physics">
+      <h2>Plate physics</h2>
+      <label class="row">
+        <span>Material</span>
+        <select id="sel-material"></select>
+      </label>
+      <label class="row">
+        <span>Mode m <output id="out-m">3</output></span>
+        <input id="rng-m" type="range" min="1" max="9" step="1" value="3">
+      </label>
+      <label class="row">
+        <span>Mode n <output id="out-n">5</output></span>
+        <input id="rng-n" type="range" min="1" max="9" step="1" value="5">
+      </label>
+      <label class="row">
+        <span>Weight a <output id="out-a">1.00</output></span>
+        <input id="rng-a" type="range" min="-1" max="1" step="0.05" value="1">
+      </label>
+      <label class="row">
+        <span>Weight b <output id="out-b">1.00</output></span>
+        <input id="rng-b" type="range" min="-1" max="1" step="0.05" value="1">
+      </label>
+      <label class="row">
+        <span>Excitation <output id="out-exc">0.0025</output></span>
+        <input id="rng-exc" type="range" min="0.0005" max="0.008" step="0.0005" value="0.0025">
+      </label>
+      <label class="row">
+        <span>Sand grains <output id="out-grains">8000</output></span>
+        <input id="rng-grains" type="range" min="1000" max="16000" step="500" value="8000">
+      </label>
+    </section>
+
+    <section class="group is-hidden" id="grp-circular" aria-label="Circular plate">
+      <h2>Circular plate</h2>
+      <label class="row">
+        <span>Diameters n <output id="out-circn">2</output></span>
+        <input id="rng-circn" type="range" min="0" max="8" step="1" value="2">
+      </label>
+      <label class="row">
+        <span>Circle s <output id="out-circs">1</output></span>
+        <input id="rng-circs" type="range" min="1" max="5" step="1" value="1">
+      </label>
+      <label class="row">
+        <span>Phase <output id="out-circphase">0.00</output></span>
+        <input id="rng-circphase" type="range" min="0" max="6.28" step="0.01" value="0">
+      </label>
+    </section>
+
+    <section class="group is-hidden" id="grp-ratio" aria-label="Ratio modes">
+      <h2>Frequency ratio</h2>
+      <label class="row">
+        <span>p <output id="out-p">3</output></span>
+        <input id="rng-p" type="range" min="1" max="9" step="1" value="3">
+      </label>
+      <label class="row">
+        <span>q <output id="out-q">2</output></span>
+        <input id="rng-q" type="range" min="1" max="9" step="1" value="2">
+      </label>
+      <label class="row">
+        <span>Phase <output id="out-phase">1.57</output></span>
+        <input id="rng-phase" type="range" min="0" max="6.28" step="0.01" value="1.57">
+      </label>
+      <label class="row" id="row-decay">
+        <span>Damping <output id="out-decay">0.012</output></span>
+        <input id="rng-decay" type="range" min="0.002" max="0.06" step="0.002" value="0.012">
+      </label>
+    </section>
+
+    <section class="group is-hidden" id="grp-gielis" aria-label="Superformula">
+      <h2>Gielis superformula</h2>
+      <label class="row">
+        <span>Symmetry m <output id="out-sfm">5</output></span>
+        <input id="rng-sfm" type="range" min="0" max="12" step="1" value="5">
+      </label>
+      <label class="row">
+        <span>n1 <output id="out-sfn1">2.0</output></span>
+        <input id="rng-sfn1" type="range" min="0.2" max="8" step="0.1" value="2">
+      </label>
+      <label class="row">
+        <span>n2 = n3 <output id="out-sfn2">7.0</output></span>
+        <input id="rng-sfn2" type="range" min="0.2" max="15" step="0.1" value="7">
+      </label>
+    </section>
+
+    <section class="group" aria-label="Layers">
+      <h2>Layers</h2>
+      <label class="check"><input id="chk-heat" type="checkbox" checked> Amplitude heatmap</label>
+      <label class="check"><input id="chk-contour" type="checkbox" checked> Nodal contours</label>
+      <label class="check"><input id="chk-sand" type="checkbox" checked> Sand grains</label>
+    </section>
+
+    <section class="group" aria-label="Actions">
+      <div class="btn-row">
+        <button id="btn-scatter" class="btn" type="button" title="Re-scatter sand (R)">Re-scatter</button>
+        <button id="btn-pause" class="btn" type="button" title="Pause (Space)">Pause</button>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer class="telemetry" aria-label="Telemetry">
+  <div class="tele"><span class="tele-label">Nodal coverage</span><span id="tele-coverage" class="tele-val">-</span></div>
+  <div class="tele"><span class="tele-label">Symmetry order</span><span id="tele-symmetry" class="tele-val">-</span></div>
+  <div class="tele"><span class="tele-label">Resonance</span><span id="tele-hz" class="tele-val">-</span></div>
+  <div class="tele"><span class="tele-label">STL triangles</span><span id="tele-tris" class="tele-val">-</span></div>
+  <div class="tele"><span class="tele-label">Est. filament</span><span id="tele-filament" class="tele-val">-</span></div>
+  <div class="tele tele-keys"><span class="tele-label">Keys</span><span class="tele-val">1-8 preset, S svg, T stl, A tone, Space pause, R scatter</span></div>
+</footer>
+
+<noscript>ChladniLoom needs JavaScript to run its physics engine.</noscript>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
