@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildSvg, readProvenance, polylinesToPath, provenanceStamp } from '../src/exporters.js';
+import { buildSvg, readProvenance, polylinesToPath, provenanceStamp, artworkProvenanceParams } from '../src/exporters.js';
 import { marchingSquares, chladniZ } from '../src/chladni-physics.js';
 import { lissajousPolyline, superformulaPolyline } from '../src/harmonic-modes.js';
 
@@ -44,7 +44,7 @@ test('buildSvg stamps a 64-hex SHA-256 provenance hash', () => {
 test('readProvenance round-trips the stamped hash', () => {
   const params = { mode: 'square', m: 3, n: 5 };
   const svg = buildSvg({ polylines: samplePolylines(), params });
-  assert.equal(readProvenance(svg), provenanceStamp(params).sha256);
+  assert.equal(readProvenance(svg), provenanceStamp(params, samplePolylines()).sha256);
 });
 
 test('buildSvg is deterministic for identical params', () => {
@@ -96,4 +96,25 @@ test('single-stroke output: one path element for the artwork', () => {
   const svg = buildSvg({ polylines: samplePolylines() });
   const paths = svg.match(/<path /g);
   assert.equal(paths.length, 1);
+});
+
+test('provenance hash binds the geometry as well as the parameter object', () => {
+  const a = [{ points: [[0, 0], [0.5, 0.5]], closed: false }];
+  const b = [{ points: [[0, 0], [0.50000001, 0.5]], closed: false }];
+  const c = [{ points: [[0, 0], [0.51, 0.5]], closed: false }];
+  const params = { mode: 'square', m: 3, n: 5 };
+  assert.equal(provenanceStamp(params, a).sha256, provenanceStamp(params, b).sha256); // quantized to plotter resolution
+  assert.notEqual(provenanceStamp(params, a).sha256, provenanceStamp(params, c).sha256);
+  assert.notEqual(provenanceStamp(params, a).sha256, provenanceStamp(params).sha256);
+});
+
+test('artworkProvenanceParams excludes transient UI state per mode', () => {
+  const square = { mode: 'square', m: 3, n: 5, a: 1, b: -1, contourEps: 0, paused: true, dirtyMesh: true, showHeat: false };
+  const same = artworkProvenanceParams({ ...square, paused: false, dirtyMesh: false, showHeat: true, grains: 9000 });
+  assert.deepEqual(same, artworkProvenanceParams(square));
+  assert.deepEqual(artworkProvenanceParams({ mode: 'circular', n: 2, s: 3, phase: 1, contourEps: 0, paused: true }), { mode: 'circular', n: 2, s: 3, phase: 1, contourEps: 0 });
+  const sf = { m: 5, n1: 1, n2: 2, n3: 3, a: 1, b: 1 };
+  const provenanceSf = artworkProvenanceParams({ mode: 'superformula', sf, contourEps: 0 });
+  assert.deepEqual(provenanceSf.sf, sf);
+  assert.notEqual(provenanceSf.sf, sf);
 });

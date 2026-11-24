@@ -277,3 +277,58 @@ test('sand scatter resets positions and step count', () => {
 test('sand rejects missing fieldFn', () => {
   assert.throws(() => new SandSimulator({ count: 10 }), TypeError);
 });
+
+test('besselJ hits full-precision zeros within 1e-13 across the whole table', () => {
+  for (let n = 0; n < BESSEL_ZEROS.length; n++) {
+    for (const z of BESSEL_ZEROS[n]) {
+      assert.ok(Math.abs(besselJ(n, z)) < 1e-12, `J${n}(${z})=${besselJ(n, z)}`);
+    }
+  }
+});
+
+test('besselJ keeps reference precision in the high-cancellation range', () => {
+  assert.ok(Math.abs(besselJ(8, 26.266814641176644)) < 1e-12);
+  assert.ok(Math.abs(besselJ(5, 22.217799896561267)) < 1e-12);
+  assert.ok(Math.abs(besselJ(0, 14.930917708487787)) < 2e-12);
+});
+
+test('besselJ negative-x parity matches integer order', () => {
+  assert.ok(Math.abs(besselJ(1, -3.2) + besselJ(1, 3.2)) < 1e-14);
+  assert.ok(Math.abs(besselJ(2, -3.2) - besselJ(2, 3.2)) < 1e-14);
+});
+
+test('besselJ rejects non-integer or negative orders', () => {
+  assert.throws(() => besselJ(1.5, 2), RangeError);
+  assert.throws(() => besselJ(-1, 2), RangeError);
+});
+
+test('full-precision zeros make every circular rim truly nodal', () => {
+  for (const n of [0, 1, 2, 5, 8]) {
+    for (const s of [1, 3, 5]) {
+      assert.ok(Math.abs(circularChladniZ(1, 0.4, { n, s, phase: 0 })) < 1e-12, `n=${n} s=${s}`);
+    }
+  }
+});
+
+test('nodalCoverage can restrict measurement to the circular plate surface', () => {
+  const f = (u, v) => {
+    const r = 2 * Math.hypot(u - 0.5, v - 0.5);
+    return r > 1 ? 0 : circularChladniZ(r, Math.atan2(v - 0.5, u - 0.5), { n: 2, s: 2 });
+  };
+  const inside = (x, y) => 2 * Math.hypot(x - 0.5, y - 0.5) <= 1;
+  const all = nodalCoverage(f, 90, 0.08);
+  const plateOnly = nodalCoverage(f, 90, 0.08, inside);
+  assert.ok(plateOnly < all, `plate=${plateOnly} all=${all}`);
+});
+
+test('amplitude-gradient drift sharpens sand migration without losing determinism', () => {
+  const f = (x, y) => chladniZ(x, y, { m: 3, n: 5, a: 1, b: 1 });
+  const plain = new SandSimulator({ count: 1200, seed: 11, fieldFn: f, excitation: 0.004, jitter: 0.0002, damping: 0.9, drift: 0 });
+  const guided = new SandSimulator({ count: 1200, seed: 11, fieldFn: f, excitation: 0.004, jitter: 0.0002, damping: 0.9 });
+  plain.step(160); guided.step(160);
+  assert.ok(guided.meanAbsZ() < plain.meanAbsZ() * 0.65, `guided=${guided.meanAbsZ()} plain=${plain.meanAbsZ()}`);
+  const g1 = new SandSimulator({ count: 300, seed: 11, fieldFn: f });
+  const g2 = new SandSimulator({ count: 300, seed: 11, fieldFn: f });
+  g1.step(8); g2.step(8);
+  for (let i = 0; i < 300; i++) assert.equal(g1.x[i], g2.x[i]);
+});

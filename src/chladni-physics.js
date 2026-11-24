@@ -29,18 +29,38 @@ export function chladniZ(x, y, { m = 3, n = 5, a = 1, b = 1 } = {}) {
   );
 }
 
-// Bessel function of the first kind J_n(x) via its power series.
-// Accurate to <1e-12 for the x range used by plate modes (x <= ~27).
+// Bessel function of the first kind J_n(x). Small arguments use the power
+// series; larger arguments use Miller's backward recurrence so cancellation
+// near x = 20..27 does not cost digits in the high radial modes.
 export function besselJ(n, x) {
+  if (!Number.isInteger(n) || n < 0) throw new RangeError('n must be a non-negative integer');
+  if (!Number.isFinite(x)) return NaN;
+  if (x === 0) return n === 0 ? 1 : 0;
+  const sign = x < 0 && n % 2 === 1 ? -1 : 1;
+  const ax = Math.abs(x);
+  return sign * (ax < 8 ? besselSeries(n, ax) : besselMiller(n, ax));
+}
+
+function besselSeries(n, x) {
   const half = x / 2;
   let term = Math.pow(half, n) / factorial(n);
   let sum = term;
   for (let k = 1; k < 120; k++) {
     term *= -(half * half) / (k * (n + k));
     sum += term;
-    if (Math.abs(term) < 1e-17) break;
+    if (Math.abs(term) < 1e-18) break;
   }
   return sum;
+}
+
+function besselMiller(n, x) {
+  const top = Math.max(n + 24, Math.ceil(x + 8 * Math.sqrt(x) + 24));
+  const b = new Float64Array(top + 2);
+  b[top] = 1e-300;
+  for (let k = top; k >= 1; k--) b[k - 1] = (2 * k / x) * b[k] - b[k + 1];
+  let norm = b[0];
+  for (let k = 2; k <= top; k += 2) norm += 2 * b[k];
+  return b[n] / norm;
 }
 
 function factorial(k) {
@@ -51,15 +71,15 @@ function factorial(k) {
 
 // First positive zeros of J_n for n = 0..8 (Abramowitz & Stegun table 9.5).
 export const BESSEL_ZEROS = [
-  [2.4048, 5.5201, 8.6537, 11.7915, 14.9309],
-  [3.8317, 7.0156, 10.1735, 13.3237, 16.4706],
-  [5.1356, 8.4172, 11.6198, 14.7960, 17.9598],
-  [6.3802, 9.7610, 13.0152, 16.2235, 19.4094],
-  [7.5883, 11.0647, 14.3725, 17.6160, 20.8269],
-  [8.7715, 12.3386, 15.7002, 18.9801, 22.2178],
-  [9.9361, 13.5893, 17.0038, 20.3208, 23.5861],
-  [11.0864, 14.8213, 18.2876, 21.6416, 24.9349],
-  [12.2251, 16.0378, 19.5545, 22.9452, 26.2668],
+  [2.404825557695772, 5.520078110286311, 8.653727912911013, 11.791534439014281, 14.930917708487787],
+  [3.831705970207512, 7.015586669815619, 10.173468135062722, 13.323691936314223, 16.470630050877634],
+  [5.135622301840683, 8.417244140399864, 11.619841172149059, 14.795951782351260, 17.959819494987826],
+  [6.380161895923983, 9.761023129981670, 13.015200721698434, 16.223466160318768, 19.409415226435012],
+  [7.588342434503804, 11.064709488501185, 14.372536671617590, 17.615966049804832, 20.826932956962388],
+  [8.771483815959954, 12.338604197466944, 15.700174079711671, 18.980133875179920, 22.217799896561267],
+  [9.936109524217684, 13.589290170541217, 17.003819667816014, 20.320789213566506, 23.586084435581391],
+  [11.086370019245084, 14.821268727013171, 18.287582832481725, 21.641541019848400, 24.934927887673023],
+  [12.225092264004655, 16.037774190887710, 19.554536430997054, 22.945173131874618, 26.266814641176644],
 ];
 
 // Circular plate mode: Z(r,theta) = J_n(k_ns * r) * cos(n*theta + phase)
@@ -102,13 +122,16 @@ export function mulberry32(seed) {
 // to |Z| at their position, so they scatter off antinodes and settle on the
 // nodal curves where the field vanishes. Fully deterministic for a seed.
 export class SandSimulator {
-  constructor({ count = 8000, seed = 1, fieldFn, excitation = 0.0025, damping = 0.92, jitter = 0.0006 } = {}) {
+  constructor({ count = 8000, seed = 1, fieldFn, excitation = 0.0025, damping = 0.92, jitter = 0.0006, drift = 0.000004, driftGrid = 64 } = {}) {
     if (typeof fieldFn !== 'function') throw new TypeError('fieldFn required');
     this.count = count;
     this.fieldFn = fieldFn;
     this.excitation = excitation;
     this.damping = damping;
     this.jitter = jitter;
+    this.drift = drift;
+    this.driftGrid = driftGrid;
+    this._grad = null;
     this.rng = mulberry32(seed);
     this.x = new Float64Array(count);
     this.y = new Float64Array(count);
@@ -130,6 +153,11 @@ export class SandSimulator {
         const ang = rng() * Math.PI * 2;
         vx[i] = vx[i] * this.damping + Math.cos(ang) * kick;
         vy[i] = vy[i] * this.damping + Math.sin(ang) * kick;
+        if (this.drift > 0) {
+          const g = this._gradientAt(x[i], y[i]);
+          vx[i] -= g[0] * this.drift;
+          vy[i] -= g[1] * this.drift;
+        }
         x[i] += vx[i];
         y[i] += vy[i];
         if (x[i] < 0) { x[i] = -x[i]; vx[i] = -vx[i]; }
@@ -139,6 +167,35 @@ export class SandSimulator {
       }
       this.steps++;
     }
+  }
+
+  _gradientGrid() {
+    if (this._grad) return this._grad;
+    const n = this.driftGrid;
+    const w = n + 1;
+    const amp = new Float64Array(w * w);
+    for (let j = 0; j <= n; j++) {
+      for (let i = 0; i <= n; i++) amp[j * w + i] = Math.abs(this.fieldFn(i / n, j / n)) || 0;
+    }
+    const gx = new Float64Array(w * w);
+    const gy = new Float64Array(w * w);
+    for (let j = 0; j <= n; j++) {
+      for (let i = 0; i <= n; i++) {
+        const il = Math.max(0, i - 1), ir = Math.min(n, i + 1);
+        const jd = Math.max(0, j - 1), ju = Math.min(n, j + 1);
+        gx[j * w + i] = (amp[j * w + ir] - amp[j * w + il]) * n / Math.max(1, ir - il);
+        gy[j * w + i] = (amp[ju * w + i] - amp[jd * w + i]) * n / Math.max(1, ju - jd);
+      }
+    }
+    this._grad = { n, w, gx, gy };
+    return this._grad;
+  }
+
+  _gradientAt(x, y) {
+    const { n, w, gx, gy } = this._gradientGrid();
+    const i = Math.max(0, Math.min(n, Math.round(x * n)));
+    const j = Math.max(0, Math.min(n, Math.round(y * n)));
+    return [gx[j * w + i], gy[j * w + i]];
   }
 
   // Mean |Z| under the grains: high right after scatter, falls as grains
@@ -174,11 +231,18 @@ export function sampleField(fieldFn, nx, ny = nx) {
 
 // Fraction of lattice samples with |Z| < eps. Honest nodal-coverage proxy:
 // the nodal set of a smooth eigenmode is measure-zero, so this stays small.
-export function nodalCoverage(fieldFn, nx = 100, eps = 0.08) {
-  const { vals } = sampleField(fieldFn, nx);
+export function nodalCoverage(fieldFn, nx = 100, eps = 0.08, insideFn = null) {
   let hit = 0;
-  for (const v of vals) if (Math.abs(v) < eps) hit++;
-  return hit / vals.length;
+  let inside = 0;
+  for (let j = 0; j <= nx; j++) {
+    for (let i = 0; i <= nx; i++) {
+      const x = i / nx, y = j / nx;
+      if (insideFn && !insideFn(x, y)) continue;
+      inside++;
+      if (Math.abs(fieldFn(x, y)) < eps) hit++;
+    }
+  }
+  return inside === 0 ? 0 : hit / inside;
 }
 
 // Count of independent mirror symmetries of |Z| for a square mode:

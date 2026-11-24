@@ -46,7 +46,7 @@
   <section class="stage" aria-label="Simulation canvas">
     <div class="plinth">
       <div class="plate-frame">
-        <canvas id="stage" width="900" height="900" aria-label="Vibrating plate with sand settling on its nodal lines"></canvas>
+        <canvas id="stage" width="900" height="900" aria-label="Vibrating plate with sand settling on its nodal lines">Vibrating plate simulation with sand settling on nodal lines.</canvas>
         <div class="stage-overlay">
           <span id="overlay-status" class="chip chip-dim">running</span>
         </div>
@@ -69,11 +69,11 @@
 
   <aside class="panel" aria-label="Controls">
     <nav class="modes" aria-label="Mode">
-      <button class="mode-btn is-active" data-mode="square" type="button">Square</button>
-      <button class="mode-btn" data-mode="circular" type="button">Circular</button>
-      <button class="mode-btn" data-mode="harmonograph" type="button">Pendulum</button>
-      <button class="mode-btn" data-mode="lissajous" type="button">Lissajous</button>
-      <button class="mode-btn" data-mode="superformula" type="button">Gielis</button>
+      <button class="mode-btn is-active" data-mode="square" type="button" aria-pressed="true">Square</button>
+      <button class="mode-btn" data-mode="circular" type="button" aria-pressed="false">Circular</button>
+      <button class="mode-btn" data-mode="harmonograph" type="button" aria-pressed="false">Pendulum</button>
+      <button class="mode-btn" data-mode="lissajous" type="button" aria-pressed="false">Lissajous</button>
+      <button class="mode-btn" data-mode="superformula" type="button" aria-pressed="false">Gielis</button>
     </nav>
 
     <section class="group" aria-label="Presets">

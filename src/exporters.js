@@ -14,15 +14,36 @@ export function canonicalJson(value) {
 }
 
 // Deterministic artwork provenance stamp: SHA-256 of the canonical params.
-export function provenanceStamp(params) {
+export function provenanceStamp(params, polylines = null) {
   const canon = canonicalJson(params);
-  return { canon, sha256: sha256Hex(canon) };
+  const art = polylines
+    ? canonicalJson(polylines.map((line) => ({
+        closed: Boolean(line.closed),
+        points: line.points.map((pt) => pt.map((v) => Math.round(v * 1e6) / 1e6)),
+      })))
+    : '';
+  return { canon, artwork: art, sha256: sha256Hex(canon + '\n' + art) };
 }
 
 const fmt = (n) => {
   const s = n.toFixed(3);
   return s.replace(/\.?0+$/, '') || '0';
 };
+
+
+// Explicit generative provenance parameters. Transient UI state (paused,
+// dirty flags, visibility toggles, grain count and material) must not alter
+// the identity of an unchanged artwork.
+export function artworkProvenanceParams(state) {
+  const base = { mode: state.mode, contourEps: state.contourEps };
+  if (state.mode === 'square') return { ...base, m: state.m, n: state.n, a: state.a, b: state.b };
+  if (state.mode === 'circular') return { ...base, n: state.n, s: state.s, phase: state.phase };
+  if (state.mode === 'harmonograph' || state.mode === 'lissajous') {
+    return { ...base, p: state.p, q: state.q, r: state.r, phase: state.phase };
+  }
+  if (state.mode === 'superformula') return { ...base, sf: { ...state.sf } };
+  return base;
+}
 
 // Polyline array -> SVG path data string. Coordinates in [0,1] map onto the
 // mm-sized canvas. Y stays unflipped so the plotter output matches the screen.
@@ -43,7 +64,7 @@ export function polylinesToPath(polylines, sizeMm) {
 // Clean single-stroke SVG for pen plotters and laser cutters.
 // Layer groups: `cut-border` (outer rect) and `engrave-nodal` (artwork).
 export function buildSvg({ polylines, sizeMm = 100, params = {}, strokeMm = 0.2, title = 'ChladniLoom plate' } = {}) {
-  const { sha256 } = provenanceStamp(params);
+  const { sha256 } = provenanceStamp(params, polylines);
   const d = polylinesToPath(polylines, sizeMm);
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   return [

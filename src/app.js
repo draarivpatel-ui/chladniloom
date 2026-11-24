@@ -9,7 +9,7 @@ import {
   lissajousPolyline, harmonographPolyline, superformulaPolyline,
   superformulaRadius, superformulaHeightFn, lissajousPeriod,
 } from './harmonic-modes.js';
-import { buildSvg, buildReliefTriangles, encodeBinaryStl, filamentGrams } from './exporters.js';
+import { buildSvg, buildReliefTriangles, encodeBinaryStl, filamentGrams, artworkProvenanceParams } from './exporters.js';
 import { analyzeMesh } from './mesh-analysis.js';
 import { eigenmodeFrequencies, PlateResonator } from './audio-synth.js';
 
@@ -341,7 +341,10 @@ function refreshTelemetry() {
   else if (state.mode === 'superformula') eigen = `m = ${state.sf.m}`;
   else eigen = `p:q = ${state.p}:${state.q}`;
   if (state.mode === 'square' || state.mode === 'circular') {
-    coverage = `${(nodalCoverage(fieldFn(), 90, 0.08) * 100).toFixed(1)}%`;
+    const inside = state.mode === 'circular'
+      ? (x, y) => 2 * Math.hypot(x - 0.5, y - 0.5) <= 1
+      : null;
+    coverage = `${(nodalCoverage(fieldFn(), 90, 0.08, inside) * 100).toFixed(1)}%`;
   }
   if (state.mode === 'square') {
     symmetry = `${squareSymmetryOrder(state)}-mirror`;
@@ -352,8 +355,8 @@ function refreshTelemetry() {
   } else if (state.mode === 'lissajous' || state.mode === 'harmonograph') {
     const { lobes, verticals } = lissajousPeriod(state);
     symmetry = `${lobes}:${verticals}`;
-    const g = lobes * verticals ? Math.min(lobes, verticals) : 1;
-    hz = `${(110 * lobes / g * g).toFixed(0)} / ${(110 * verticals).toFixed(0)} Hz`;
+    const spec = eigenmodeFrequencies({ mode: state.mode, p: state.p, q: state.q });
+    hz = `${spec.partials.slice(0, 2).map((pt) => pt.freq.toFixed(0)).join(' / ')} Hz`;
   } else {
     symmetry = `${state.sf.m}-fold`;
     // The Gielis mode plays a fixed-base partial set; show the tone it sounds.
@@ -414,7 +417,9 @@ function updateModeUI() {
   const labels = { square: 'Square plate', circular: 'Circular plate', harmonograph: 'Damped pendulum', lissajous: 'Lissajous', superformula: 'Gielis superformula' };
   $('overlay-mode').textContent = labels[state.mode];
   for (const b of document.querySelectorAll('.mode-btn')) {
-    b.classList.toggle('is-active', b.dataset.mode === state.mode);
+    const active = b.dataset.mode === state.mode;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-pressed', active ? 'true' : 'false');
   }
   $('grp-plate').classList.toggle('is-hidden', !isPlateMode());
   $('grp-circular').classList.toggle('is-hidden', state.mode !== 'circular');
@@ -561,15 +566,22 @@ function download(name, mime, payload) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
+function exportSlug() {
+  if (state.mode === 'square') return `square-m${state.m}-n${state.n}`;
+  if (state.mode === 'circular') return `circular-n${state.n}-s${state.s}`;
+  if (state.mode === 'superformula') return `gielis-m${state.sf.m}`;
+  return `${state.mode}-p${state.p}-q${state.q}`;
+}
+
 function exportSvg() {
-  const params = { ...state, sf: state.sf };
+  const params = artworkProvenanceParams(state);
   const svg = buildSvg({
     polylines: artworkPolylines(),
     sizeMm: 100,
     params: { generator: 'ChladniLoom 1.0', params },
     title: `ChladniLoom ${state.mode} plate`,
   });
-  download(`chladniloom-${state.mode}-m${state.m}-n${state.n}.svg`, 'image/svg+xml', svg);
+  download(`chladniloom-${exportSlug()}.svg`, 'image/svg+xml', svg);
 }
 
 function exportStl() {
