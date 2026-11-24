@@ -1,0 +1,31 @@
+ChladniLoom turns the physics of a vibrating plate into art you can hold.
+Eight thousand sand grains are settling onto the nodal curves of a real eigenmode solution, the same math Ernst Chladni drew with a violin bow two centuries ago.
+The plate sits on a gallery plinth under one warm spotlight, and the wall label beside it reads live telemetry.
+Everything here runs in the browser, zero dependencies, zero network calls.
+
+These are the eigenmode controls, and sliding m and n re-solves the plate field in real time.
+Watch the sand leap off the old figure and settle onto the new nodal curves as the mode pair shifts.
+The wall label tracks the resonance frequency and the symmetry order as the pattern rebuilds.
+
+The a and b weights blend two eigenmodes into one superposed field.
+Pulling a down while b stays high morphs the figure continuously between the two pure modes, and the marching squares contour redraws at every step.
+
+Plate material changes the look and the physics.
+Switching from spruce tonewood to brass re-tints the finish and re-computes the thin-plate resonance frequency.
+The eigenmode tone button plays that derived frequency through Web Audio, so the figure you see is the tone you hear.
+
+Circular Diatom switches the plate to a disk and solves radial Bessel modes instead.
+Nodal diameters and circles grow the rosette rings you see, driven by real Bessel zeros, not lookup art.
+
+Three companion modes explore the same family of curves.
+The damped dual-pendulum harmonograph draws a golden trace that spirals inward as energy decays.
+Lissajous four to three knots the full figure, and the Gielis superformula blooms a five-fold star orchid from one closed-form equation.
+
+Every figure fabricates, and the plotter SVG exports real millimeter geometry with cut and engrave layers plus a sha two five six provenance stamp.
+The relief STL builds a watertight medallion, nine thousand six hundred triangles with zero open edges, verified by a directed half-edge audit.
+The wall label prints the triangle count and the estimated filament grams before you download.
+
+Under the gallery, one hundred seventeen tests guard the eigenmode invariants, the Bessel zeros, the exporters and the manifold audit.
+A Chrome DevTools Protocol harness clicks every control with real mouse input and reports zero console errors.
+Every interaction maps to a key as well, so the whole studio works on a keyboard alone.
+ChladniLoom. See the sound, then hold it.

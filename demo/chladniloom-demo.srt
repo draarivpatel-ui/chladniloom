@@ -1,0 +1,95 @@
+1
+00:00:00,520 --> 00:00:04,630
+ChladniLoom turns the physics of a vibrating plate into art you can hold.
+
+2
+00:00:04,800 --> 00:00:13,843
+Eight thousand sand grains are settling onto the nodal curves of a real eigenmode solution, the same math Ernst Chladni drew with a violin bow two centuries ago.
+
+3
+00:00:14,013 --> 00:00:20,239
+The plate sits on a gallery plinth under one warm spotlight, and the wall label beside it reads live telemetry.
+
+4
+00:00:20,409 --> 00:00:25,516
+Everything here runs in the browser, zero dependencies, zero network calls.
+
+5
+00:00:26,136 --> 00:00:31,651
+These are the eigenmode controls, and sliding m and n re-solves the plate field in real time.
+
+6
+00:00:31,822 --> 00:00:37,283
+Watch the sand leap off the old figure and settle onto the new nodal curves as the mode pair shifts.
+
+7
+00:00:37,453 --> 00:00:42,367
+The wall label tracks the resonance frequency and the symmetry order as the pattern rebuilds.
+
+8
+00:00:42,987 --> 00:00:46,935
+The a and b weights blend two eigenmodes into one superposed field.
+
+9
+00:00:47,105 --> 00:00:55,290
+Pulling a down while b stays high morphs the figure continuously between the two pure modes, and the marching squares contour redraws at every step.
+
+10
+00:00:55,909 --> 00:00:58,731
+Plate material changes the look and the physics.
+
+11
+00:00:58,901 --> 00:01:04,572
+Switching from spruce tonewood to brass re-tints the finish and re-computes the thin-plate resonance frequency.
+
+12
+00:01:04,742 --> 00:01:11,348
+The eigenmode tone button plays that derived frequency through Web Audio, so the figure you see is the tone you hear.
+
+13
+00:01:11,968 --> 00:01:17,070
+Circular Diatom switches the plate to a disk and solves radial Bessel modes instead.
+
+14
+00:01:17,240 --> 00:01:24,108
+Nodal diameters and circles grow the rosette rings you see, driven by real Bessel zeros, not lookup art.
+
+15
+00:01:24,728 --> 00:01:28,273
+Three companion modes explore the same family of curves.
+
+16
+00:01:28,443 --> 00:01:34,228
+The damped dual-pendulum harmonograph draws a golden trace that spirals inward as energy decays.
+
+17
+00:01:34,398 --> 00:01:42,137
+Lissajous four to three knots the full figure, and the Gielis superformula blooms a five-fold star orchid from one closed-form equation.
+
+18
+00:01:42,756 --> 00:01:52,055
+Every figure fabricates, and the plotter SVG exports real millimeter geometry with cut and engrave layers plus a sha two five six provenance stamp.
+
+19
+00:01:52,225 --> 00:02:01,156
+The relief STL builds a watertight medallion, nine thousand six hundred triangles with zero open edges, verified by a directed half-edge audit.
+
+20
+00:02:01,325 --> 00:02:06,517
+The wall label prints the triangle count and the estimated filament grams before you download.
+
+21
+00:02:07,138 --> 00:02:15,333
+Under the gallery, one hundred seventeen tests guard the eigenmode invariants, the Bessel zeros, the exporters and the manifold audit.
+
+22
+00:02:15,503 --> 00:02:22,085
+A Chrome DevTools Protocol harness clicks every control with real mouse input and reports zero console errors.
+
+23
+00:02:22,255 --> 00:02:27,618
+Every interaction maps to a key as well, so the whole studio works on a keyboard alone.
+
+24
+00:02:27,787 --> 00:02:30,818
+ChladniLoom. See the sound, then hold it.

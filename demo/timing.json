@@ -1,0 +1,182 @@
+{
+ "voice": "Samantha",
+ "rate": 170,
+ "sr": 24000,
+ "lead": 0.6,
+ "gap_sent": 0.3,
+ "gap_para": 0.75,
+ "tail": 1,
+ "total": 151.768,
+ "wav_seconds": 151.768,
+ "words": 403,
+ "sentences": [
+  {
+   "para": 0,
+   "sent": 0,
+   "text": "ChladniLoom turns the physics of a vibrating plate into art you can hold.",
+   "dur": 3.98,
+   "start": 0.6
+  },
+  {
+   "para": 0,
+   "sent": 1,
+   "text": "Eight thousand sand grains are settling onto the nodal curves of a real eigenmode solution, the same math Ernst Chladni drew with a violin bow two centuries ago.",
+   "dur": 8.913,
+   "start": 4.88
+  },
+  {
+   "para": 0,
+   "sent": 2,
+   "text": "The plate sits on a gallery plinth under one warm spotlight, and the wall label beside it reads live telemetry.",
+   "dur": 6.096,
+   "start": 14.093
+  },
+  {
+   "para": 0,
+   "sent": 3,
+   "text": "Everything here runs in the browser, zero dependencies, zero network calls.",
+   "dur": 4.977,
+   "start": 20.489
+  },
+  {
+   "para": 1,
+   "sent": 0,
+   "text": "These are the eigenmode controls, and sliding m and n re-solves the plate field in real time.",
+   "dur": 5.385,
+   "start": 26.216
+  },
+  {
+   "para": 1,
+   "sent": 1,
+   "text": "Watch the sand leap off the old figure and settle onto the new nodal curves as the mode pair shifts.",
+   "dur": 5.331,
+   "start": 31.902
+  },
+  {
+   "para": 1,
+   "sent": 2,
+   "text": "The wall label tracks the resonance frequency and the symmetry order as the pattern rebuilds.",
+   "dur": 4.784,
+   "start": 37.533
+  },
+  {
+   "para": 2,
+   "sent": 0,
+   "text": "The a and b weights blend two eigenmodes into one superposed field.",
+   "dur": 3.818,
+   "start": 43.067
+  },
+  {
+   "para": 2,
+   "sent": 1,
+   "text": "Pulling a down while b stays high morphs the figure continuously between the two pure modes, and the marching squares contour redraws at every step.",
+   "dur": 8.055,
+   "start": 47.185
+  },
+  {
+   "para": 3,
+   "sent": 0,
+   "text": "Plate material changes the look and the physics.",
+   "dur": 2.692,
+   "start": 55.989
+  },
+  {
+   "para": 3,
+   "sent": 1,
+   "text": "Switching from spruce tonewood to brass re-tints the finish and re-computes the thin-plate resonance frequency.",
+   "dur": 5.541,
+   "start": 58.981
+  },
+  {
+   "para": 3,
+   "sent": 2,
+   "text": "The eigenmode tone button plays that derived frequency through Web Audio, so the figure you see is the tone you hear.",
+   "dur": 6.476,
+   "start": 64.822
+  },
+  {
+   "para": 4,
+   "sent": 0,
+   "text": "Circular Diatom switches the plate to a disk and solves radial Bessel modes instead.",
+   "dur": 4.972,
+   "start": 72.048
+  },
+  {
+   "para": 4,
+   "sent": 1,
+   "text": "Nodal diameters and circles grow the rosette rings you see, driven by real Bessel zeros, not lookup art.",
+   "dur": 6.738,
+   "start": 77.32
+  },
+  {
+   "para": 5,
+   "sent": 0,
+   "text": "Three companion modes explore the same family of curves.",
+   "dur": 3.415,
+   "start": 84.808
+  },
+  {
+   "para": 5,
+   "sent": 1,
+   "text": "The damped dual-pendulum harmonograph draws a golden trace that spirals inward as energy decays.",
+   "dur": 5.655,
+   "start": 88.523
+  },
+  {
+   "para": 5,
+   "sent": 2,
+   "text": "Lissajous four to three knots the full figure, and the Gielis superformula blooms a five-fold star orchid from one closed-form equation.",
+   "dur": 7.609,
+   "start": 94.478
+  },
+  {
+   "para": 6,
+   "sent": 0,
+   "text": "Every figure fabricates, and the plotter SVG exports real millimeter geometry with cut and engrave layers plus a sha two five six provenance stamp.",
+   "dur": 9.169,
+   "start": 102.836
+  },
+  {
+   "para": 6,
+   "sent": 1,
+   "text": "The relief STL builds a watertight medallion, nine thousand six hundred triangles with zero open edges, verified by a directed half-edge audit.",
+   "dur": 8.801,
+   "start": 112.305
+  },
+  {
+   "para": 6,
+   "sent": 2,
+   "text": "The wall label prints the triangle count and the estimated filament grams before you download.",
+   "dur": 5.062,
+   "start": 121.405
+  },
+  {
+   "para": 7,
+   "sent": 0,
+   "text": "Under the gallery, one hundred seventeen tests guard the eigenmode invariants, the Bessel zeros, the exporters and the manifold audit.",
+   "dur": 8.065,
+   "start": 127.218
+  },
+  {
+   "para": 7,
+   "sent": 1,
+   "text": "A Chrome DevTools Protocol harness clicks every control with real mouse input and reports zero console errors.",
+   "dur": 6.452,
+   "start": 135.583
+  },
+  {
+   "para": 7,
+   "sent": 2,
+   "text": "Every interaction maps to a key as well, so the whole studio works on a keyboard alone.",
+   "dur": 5.233,
+   "start": 142.335
+  },
+  {
+   "para": 7,
+   "sent": 3,
+   "text": "ChladniLoom. See the sound, then hold it.",
+   "dur": 2.901,
+   "start": 147.867
+  }
+ ]
+}
