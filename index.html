@@ -46,7 +46,7 @@
   <section class="stage" aria-label="Simulation canvas">
     <div class="plinth">
       <div class="plate-frame">
-        <canvas id="stage" width="900" height="900" aria-label="Vibrating plate with sand settling on its nodal lines">Vibrating plate simulation with sand settling on nodal lines.</canvas>
+        <canvas id="stage" width="900" height="900" tabindex="0" role="application" aria-label="Vibrating plate with sand settling on its nodal lines" aria-describedby="shortcut-keys">Vibrating plate simulation with sand settling on nodal lines.</canvas>
         <div class="stage-overlay">
           <span id="overlay-status" class="chip chip-dim">running</span>
         </div>
@@ -179,7 +179,8 @@
       </div>
     </section>
 
-    <footer class="telemetry keys" aria-label="Keyboard">
+    <footer class="telemetry keys" id="shortcut-keys" aria-label="Keyboard shortcuts when the plate is focused">
+      <p class="keys-note">Focus the plate to use these shortcuts.</p>
       <dl>
         <div><dt><kbd>1</kbd> to <kbd>8</kbd></dt><dd>Preset</dd></div>
         <div><dt><kbd>S</kbd></dt><dd>Plotter SVG</dd></div>

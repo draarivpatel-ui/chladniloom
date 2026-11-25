@@ -532,15 +532,17 @@ function buildControls() {
   $('btn-stl').addEventListener('click', exportStl);
   $('btn-tone').addEventListener('click', playTone);
 
-  document.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  canvas.addEventListener('keydown', (e) => {
     const k = e.key;
+    const handled = (k >= '1' && k <= '8') || ['s', 'S', 't', 'T', 'a', 'A', 'r', 'R', ' ', 'h', 'H', 'c', 'C'].includes(k);
+    if (!handled) return;
+    e.preventDefault();
     if (k >= '1' && k <= '8') { PRESETS[+k - 1].apply(); setActivePreset(+k - 1); }
     else if (k === 's' || k === 'S') exportSvg();
     else if (k === 't' || k === 'T') exportStl();
     else if (k === 'a' || k === 'A') playTone();
     else if (k === 'r' || k === 'R') { if (sand) sand.scatter(Math.floor(Math.random() * 1e9)); }
-    else if (k === ' ') { e.preventDefault(); togglePause(); }
+    else if (k === ' ') togglePause();
     else if (k === 'h' || k === 'H') { state.showHeat = !state.showHeat; $('chk-heat').checked = state.showHeat; }
     else if (k === 'c' || k === 'C') { state.showContour = !state.showContour; $('chk-contour').checked = state.showContour; }
   });
@@ -568,7 +570,7 @@ function download(name, mime, payload) {
 
 function exportSlug() {
   if (state.mode === 'square') return `square-m${state.m}-n${state.n}`;
-  if (state.mode === 'circular') return `circular-n${state.n}-s${state.s}`;
+  if (state.mode === 'circular') return `circular-n${state.circN}-s${state.circS}`;
   if (state.mode === 'superformula') return `gielis-m${state.sf.m}`;
   return `${state.mode}-p${state.p}-q${state.q}`;
 }
