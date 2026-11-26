@@ -30,3 +30,40 @@ test('portrait tablet widths stack the studio instead of squeezing the plate', (
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.studio \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.plinth \{ width: 100%; \}/);
 });
+
+test('interactive controls keep a 44px touch floor', () => {
+  assert.match(css, /\.btn \{[\s\S]*?min-height: 44px/);
+  assert.match(css, /\.mode-btn \{[\s\S]*?min-height: 44px/);
+  assert.match(css, /\.preset-btn \{[\s\S]*?min-height: 44px/);
+  assert.match(css, /\.row select \{[\s\S]*?min-height: 44px/);
+  assert.match(css, /input\[type="range"\] \{[\s\S]*?height: 44px/);
+  assert.match(css, /\.check \{[\s\S]*?min-height: 44px/);
+});
+
+test('control border token meets 3 to 1 non-text contrast', () => {
+  const match = css.match(/--line-strong: rgba\(212, 180, 131, ([0-9.]+)\)/);
+  assert.ok(match, 'line-strong token missing');
+  const alpha = Number(match[1]);
+  const fg = [212, 180, 131].map((v, i) => v * alpha + [19, 20, 24][i] * (1 - alpha));
+  const lum = (rgb) => {
+    const linear = rgb.map((v) => {
+      const x = v / 255;
+      return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  };
+  const bgLum = lum([19, 20, 24]);
+  const ratio = (lum(fg) + 0.05) / (bgLum + 0.05);
+  assert.ok(ratio >= 3, `line-strong contrast ${ratio}`);
+  assert.match(css, /\.row select \{[\s\S]*?border: 1px solid var\(--line-strong\)/);
+  assert.match(css, /\.btn-quiet \{ border-color: var\(--line-strong\)/);
+});
+
+test('print stylesheet makes a light noninteractive fabrication sheet', () => {
+  const print = css.slice(css.indexOf('@media print'));
+  assert.match(print, /@page\s*\{[^}]*size:\s*letter/);
+  assert.match(print, /\.topbar-actions,[\s\S]*?\.panel,[\s\S]*?display:\s*none !important/);
+  assert.match(print, /#stage \{[\s\S]*?filter:\s*invert\(1\) hue-rotate\(180deg\)/);
+  assert.match(print, /--ink: #17130c/);
+  assert.match(print, /\.placard \{[\s\S]*?break-inside:\s*avoid/);
+});
