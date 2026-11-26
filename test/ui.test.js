@@ -67,3 +67,7 @@ test('print stylesheet makes a light noninteractive fabrication sheet', () => {
   assert.match(print, /--ink: #17130c/);
   assert.match(print, /\.placard \{[\s\S]*?break-inside:\s*avoid/);
 });
+
+test('field edits replace the live sand field and invalidate its cached gradient', () => {
+  assert.match(app, /if \(all\) \{[\s\S]{0,160}sand\.setFieldFn\(fieldFn\(\)\)/);
+});

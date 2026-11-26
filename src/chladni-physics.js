@@ -144,6 +144,12 @@ export class SandSimulator {
     this.steps = 0;
   }
 
+  setFieldFn(fieldFn) {
+    if (typeof fieldFn !== 'function') throw new TypeError('fieldFn required');
+    this.fieldFn = fieldFn;
+    this._grad = null;
+  }
+
   step(n = 1) {
     for (let s = 0; s < n; s++) {
       const { x, y, vx, vy, rng } = this;

@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildSvg, readProvenance, polylinesToPath, provenanceStamp, artworkProvenanceParams } from '../src/exporters.js';
+import { buildSvg, readProvenance, polylinesToPath, provenanceStamp, artworkProvenanceParams, canonicalJson } from '../src/exporters.js';
 import { marchingSquares, chladniZ } from '../src/chladni-physics.js';
 import { lissajousPolyline, superformulaPolyline } from '../src/harmonic-modes.js';
 
@@ -113,7 +113,7 @@ test('artworkProvenanceParams excludes transient UI state per mode', () => {
   const same = artworkProvenanceParams({ ...square, paused: false, dirtyMesh: false, showHeat: true, grains: 9000 });
   assert.deepEqual(same, artworkProvenanceParams(square));
   const circularState = { mode: 'circular', circN: 2, circS: 3, circPhase: 1, n: 9, s: 99, phase: 0.2, contourEps: 0, paused: true };
-  assert.deepEqual(artworkProvenanceParams(circularState), { mode: 'circular', n: 2, s: 3, phase: 1, contourEps: 0 });
+  assert.deepEqual(artworkProvenanceParams(circularState), { mode: 'circular', n: 2, s: 3, phase: 1 });
   assert.notDeepEqual(
     artworkProvenanceParams({ ...circularState, circN: 6 }),
     artworkProvenanceParams(circularState),
@@ -126,4 +126,30 @@ test('artworkProvenanceParams excludes transient UI state per mode', () => {
   const provenanceSf = artworkProvenanceParams({ mode: 'superformula', sf, contourEps: 0 });
   assert.deepEqual(provenanceSf.sf, sf);
   assert.notEqual(provenanceSf.sf, sf);
+});
+
+test('artworkProvenanceParams carries harmonograph decay and emits valid canonical JSON', () => {
+  const params = artworkProvenanceParams({ mode: 'harmonograph', p: 3, q: 2, phase: 1.2, decay: 0.03 });
+  assert.deepEqual(params, { mode: 'harmonograph', p: 3, q: 2, phase: 1.2, decay: 0.03 });
+  const parsed = JSON.parse(canonicalJson(params));
+  assert.deepEqual(parsed, params);
+  assert.notDeepEqual(
+    artworkProvenanceParams({ mode: 'harmonograph', p: 3, q: 2, phase: 1.2, decay: 0.04 }),
+    params,
+  );
+});
+
+test('artworkProvenanceParams has no undefined generative fields for studio state', () => {
+  const states = [
+    { mode: 'square', m: 3, n: 5, a: 1, b: 1 },
+    { mode: 'circular', circN: 2, circS: 1, circPhase: 0 },
+    { mode: 'lissajous', p: 4, q: 3, phase: 0.8 },
+    { mode: 'harmonograph', p: 3, q: 2, phase: 1.57, decay: 0.012 },
+    { mode: 'superformula', sf: { m: 5, a: 1, b: 1, n1: 2, n2: 7, n3: 7 } },
+  ];
+  for (const state of states) {
+    const text = canonicalJson(artworkProvenanceParams(state));
+    assert.doesNotMatch(text, /undefined/);
+    assert.doesNotThrow(() => JSON.parse(text));
+  }
 });

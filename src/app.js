@@ -386,7 +386,10 @@ function queueTelemetry() {
 
 function markDirty(all = false) {
   state.dirtyContours = true;
-  if (all) state.dirtyField = true;
+  if (all) {
+    state.dirtyField = true;
+    if (sand) sand.setFieldFn(fieldFn());
+  }
   state.dirtyMesh = true;
   queueTelemetry();
 }

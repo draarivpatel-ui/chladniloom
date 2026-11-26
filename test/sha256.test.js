@@ -53,3 +53,9 @@ test('provenanceStamp changes with params', () => {
   const p2 = provenanceStamp({ m: 4, n: 5 });
   assert.notEqual(p1.sha256, p2.sha256);
 });
+
+test('canonicalJson omits undefined object fields and stays parseable', () => {
+  const text = canonicalJson({ z: undefined, b: 1, a: [undefined, 2] });
+  assert.equal(text, '{"a":[null,2],"b":1}');
+  assert.deepEqual(JSON.parse(text), { a: [null, 2], b: 1 });
+});

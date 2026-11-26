@@ -7,10 +7,20 @@ import { triNormal } from './mesh-analysis.js';
 // Canonical JSON: object keys sorted recursively so identical parameter
 // objects always serialize to identical strings.
 export function canonicalJson(value) {
-  if (value === null || typeof value !== 'object') return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  const keys = Object.keys(value).sort();
-  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(',')}}`;
+  const encode = (v) => {
+    if (v === null || typeof v === 'boolean') return JSON.stringify(v);
+    if (typeof v === 'number') return Number.isFinite(v) ? JSON.stringify(v) : 'null';
+    if (typeof v === 'string') return JSON.stringify(v);
+    if (Array.isArray(v)) return `[${v.map(encode).join(',')}]`;
+    if (typeof v === 'object') {
+      const keys = Object.keys(v)
+        .filter((k) => v[k] !== undefined && typeof v[k] !== 'function')
+        .sort();
+      return `{${keys.map((k) => `${JSON.stringify(k)}:${encode(v[k])}`).join(',')}}`;
+    }
+    return 'null';
+  };
+  return encode(value);
 }
 
 // Deterministic artwork provenance stamp: SHA-256 of the canonical params.
@@ -35,12 +45,13 @@ const fmt = (n) => {
 // dirty flags, visibility toggles, grain count and material) must not alter
 // the identity of an unchanged artwork.
 export function artworkProvenanceParams(state) {
-  const base = { mode: state.mode, contourEps: state.contourEps };
+  const base = { mode: state.mode };
   if (state.mode === 'square') return { ...base, m: state.m, n: state.n, a: state.a, b: state.b };
   if (state.mode === 'circular') return { ...base, n: state.circN, s: state.circS, phase: state.circPhase };
-  if (state.mode === 'harmonograph' || state.mode === 'lissajous') {
-    return { ...base, p: state.p, q: state.q, r: state.r, phase: state.phase };
+  if (state.mode === 'harmonograph') {
+    return { ...base, p: state.p, q: state.q, phase: state.phase, decay: state.decay };
   }
+  if (state.mode === 'lissajous') return { ...base, p: state.p, q: state.q, phase: state.phase };
   if (state.mode === 'superformula') return { ...base, sf: { ...state.sf } };
   return base;
 }

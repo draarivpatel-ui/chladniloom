@@ -332,3 +332,21 @@ test('amplitude-gradient drift sharpens sand migration without losing determinis
   g1.step(8); g2.step(8);
   for (let i = 0; i < 300; i++) assert.equal(g1.x[i], g2.x[i]);
 });
+
+test('setFieldFn invalidates the cached amplitude-gradient drift field', () => {
+  const rising = (x, y) => x + y;
+  const falling = (x, y) => 2 - x - y;
+  const sim = new SandSimulator({ count: 1, seed: 4, fieldFn: rising, excitation: 0, jitter: 0, drift: 0.01, driftGrid: 16 });
+  sim.x[0] = 0.5; sim.y[0] = 0.5; sim.vx[0] = 0; sim.vy[0] = 0;
+  sim.step(1);
+  assert.ok(sim.x[0] < 0.5 && sim.y[0] < 0.5);
+  sim.x[0] = 0.5; sim.y[0] = 0.5; sim.vx[0] = 0; sim.vy[0] = 0;
+  sim.setFieldFn(falling);
+  sim.step(1);
+  assert.ok(sim.x[0] > 0.5 && sim.y[0] > 0.5);
+});
+
+test('setFieldFn rejects a missing replacement field', () => {
+  const sim = new SandSimulator({ count: 1, seed: 4, fieldFn: () => 0 });
+  assert.throws(() => sim.setFieldFn(null), TypeError);
+});
