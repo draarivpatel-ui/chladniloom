@@ -37,7 +37,7 @@ const fmt = (n) => {
 export function artworkProvenanceParams(state) {
   const base = { mode: state.mode, contourEps: state.contourEps };
   if (state.mode === 'square') return { ...base, m: state.m, n: state.n, a: state.a, b: state.b };
-  if (state.mode === 'circular') return { ...base, n: state.n, s: state.s, phase: state.phase };
+  if (state.mode === 'circular') return { ...base, n: state.circN, s: state.circS, phase: state.circPhase };
   if (state.mode === 'harmonograph' || state.mode === 'lissajous') {
     return { ...base, p: state.p, q: state.q, r: state.r, phase: state.phase };
   }

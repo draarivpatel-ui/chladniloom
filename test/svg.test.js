@@ -112,7 +112,16 @@ test('artworkProvenanceParams excludes transient UI state per mode', () => {
   const square = { mode: 'square', m: 3, n: 5, a: 1, b: -1, contourEps: 0, paused: true, dirtyMesh: true, showHeat: false };
   const same = artworkProvenanceParams({ ...square, paused: false, dirtyMesh: false, showHeat: true, grains: 9000 });
   assert.deepEqual(same, artworkProvenanceParams(square));
-  assert.deepEqual(artworkProvenanceParams({ mode: 'circular', n: 2, s: 3, phase: 1, contourEps: 0, paused: true }), { mode: 'circular', n: 2, s: 3, phase: 1, contourEps: 0 });
+  const circularState = { mode: 'circular', circN: 2, circS: 3, circPhase: 1, n: 9, s: 99, phase: 0.2, contourEps: 0, paused: true };
+  assert.deepEqual(artworkProvenanceParams(circularState), { mode: 'circular', n: 2, s: 3, phase: 1, contourEps: 0 });
+  assert.notDeepEqual(
+    artworkProvenanceParams({ ...circularState, circN: 6 }),
+    artworkProvenanceParams(circularState),
+  );
+  assert.deepEqual(
+    artworkProvenanceParams({ ...circularState, n: 1, s: 1, phase: 0 }),
+    artworkProvenanceParams(circularState),
+  );
   const sf = { m: 5, n1: 1, n2: 2, n3: 3, a: 1, b: 1 };
   const provenanceSf = artworkProvenanceParams({ mode: 'superformula', sf, contourEps: 0 });
   assert.deepEqual(provenanceSf.sf, sf);
