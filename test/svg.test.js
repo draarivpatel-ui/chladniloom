@@ -64,11 +64,16 @@ test('buildSvg escapes titles', () => {
   assert.match(svg, /<title>a&lt;b&quot;c<\/title>/);
 });
 
-test('buildSvg output is valid XML (xmllint)', () => {
+test('buildSvg output is valid XML', () => {
   const dir = mkdtempSync(join(tmpdir(), 'loom-svg-'));
   const file = join(dir, 'plate.svg');
   writeFileSync(file, buildSvg({ polylines: samplePolylines(), params: { m: 3 } }));
-  execFileSync('xmllint', ['--noout', file]);
+  try {
+    execFileSync('xmllint', ['--noout', file]);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    execFileSync('python3', ['-c', 'import sys; import xml.etree.ElementTree as ET; ET.parse(sys.argv[1])', file]);
+  }
 });
 
 test('buildSvg path data stays inside the plate bounds', () => {
