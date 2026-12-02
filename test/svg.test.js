@@ -1,12 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { writeFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { buildSvg, readProvenance, polylinesToPath, provenanceStamp, artworkProvenanceParams, canonicalJson } from '../src/exporters.js';
 import { marchingSquares, chladniZ } from '../src/chladni-physics.js';
 import { lissajousPolyline, superformulaPolyline } from '../src/harmonic-modes.js';
+import { assertSvgXmlWellFormed, parseXmlDocument } from './xml-check.js';
 
 const samplePolylines = () => marchingSquares(
   (x, y) => chladniZ(x, y, { m: 3, n: 5, a: 1, b: 1 }), { nx: 120 },
@@ -64,11 +61,42 @@ test('buildSvg escapes titles', () => {
   assert.match(svg, /<title>a&lt;b&quot;c<\/title>/);
 });
 
-test('buildSvg output is valid XML (xmllint)', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'loom-svg-'));
-  const file = join(dir, 'plate.svg');
-  writeFileSync(file, buildSvg({ polylines: samplePolylines(), params: { m: 3 } }));
-  execFileSync('xmllint', ['--noout', file]);
+test('XML checker validates buildSvg output and rejects malformed XML', () => {
+  const svg = buildSvg({ polylines: samplePolylines(), params: { m: 3 } });
+  const document = assertSvgXmlWellFormed(svg);
+  assert.equal(document.root, 'svg');
+  assert.equal(document.hasDeclaration, true);
+
+  assert.doesNotThrow(() => parseXmlDocument(
+    '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"><title>&lt;&amp;&#65;&#x42;</title><empty answer=\'yes\'/></svg>',
+    { requireDeclaration: true, rootElement: 'svg' },
+  ));
+
+  const malformed = [
+    ['mismatched nesting', '<?xml version="1.0"?><svg><g></svg>'],
+    ['unclosed element', '<?xml version="1.0"?><svg><g>'],
+    ['multiple root elements', '<?xml version="1.0"?><svg/><svg/>'],
+    ['missing root element', '<?xml version="1.0"?>'],
+    ['missing XML declaration', '<svg/>'],
+    ['malformed XML declaration', '<?xml encoding="UTF-8"?><svg/>'],
+    ['unquoted attribute', '<?xml version="1.0"?><svg width=100/>'],
+    ['unterminated attribute quote', '<?xml version="1.0"?><svg width="100/>'],
+    ['duplicate attribute', '<?xml version="1.0"?><svg width="1" width="2"/>'],
+    ['raw ampersand', '<?xml version="1.0"?><svg><title>a & b</title></svg>'],
+    ['unknown entity', '<?xml version="1.0"?><svg><title>a&nbsp;</title></svg>'],
+    ['unescaped less-than in text', '<?xml version="1.0"?><svg><title>a < b</title></svg>'],
+    ['comment with double hyphen', '<?xml version="1.0"?><svg><!-- bad -- comment --></svg>'],
+    ['character data outside root', '<?xml version="1.0"?>text<svg/>'],
+    ['CDATA terminator in text', '<?xml version="1.0"?><svg><title>a ]]> b</title></svg>'],
+    ['numeric reference to a control character', '<?xml version="1.0"?><svg><title>&#1;</title></svg>'],
+  ];
+  for (const [label, text] of malformed) {
+    assert.throws(
+      () => parseXmlDocument(text, { requireDeclaration: true, rootElement: 'svg' }),
+      SyntaxError,
+      label,
+    );
+  }
 });
 
 test('buildSvg path data stays inside the plate bounds', () => {
