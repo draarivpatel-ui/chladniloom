@@ -77,7 +77,7 @@ directly with `file://` will not work.
 
 ## Verification
 
-`npm test` runs 139 dependency-free Node tests covering eigenmode identities,
+`npm test` runs 141 dependency-free Node tests covering eigenmode identities,
 full-precision Bessel zeros, recurrence behavior at high arguments, circular
 rim nodality, deterministic sand transport, disk-masked coverage, SVG XML and
 provenance integrity, binary STL structure, manifold edges, signed volume and

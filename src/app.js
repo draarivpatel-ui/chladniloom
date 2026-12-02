@@ -326,7 +326,7 @@ const meshCache = { key: '', stats: null };
 
 function stateKey() {
   return JSON.stringify([state.mode, state.material, state.m, state.n, state.a, state.b,
-    state.circN, state.circS, state.p, state.q, state.sf]);
+    state.circN, state.circS, state.circPhase, state.p, state.q, state.phase, state.decay, state.sf]);
 }
 
 function refreshTelemetry() {

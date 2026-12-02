@@ -185,6 +185,20 @@ test('harmonograph relief is a closed 2-manifold', () => {
   assert.equal(stats.nonManifoldEdges, 0);
 });
 
+test('inverted face winding makes watertight false even when edge counts close', () => {
+  const { triangles } = buildReliefTriangles({ heightFn: () => 0.5, grid: 4 });
+  const inverted = triangles.map((t) => t.slice());
+  const t = inverted[0];
+  const middle = t.slice(3, 6);
+  t[3] = t[6]; t[4] = t[7]; t[5] = t[8];
+  t[6] = middle[0]; t[7] = middle[1]; t[8] = middle[2];
+  const stats = analyzeMesh(inverted);
+  assert.equal(stats.openEdges, 0);
+  assert.equal(stats.nonManifoldEdges, 0);
+  assert.ok(stats.unpairedDirected > 0);
+  assert.equal(stats.watertight, false);
+});
+
 test('production 48-grid medallion: full manifold audit passes', () => {
   const { triangles } = buildReliefTriangles({ heightFn: chladniHeight(3, 5), grid: 48 });
   const stats = analyzeMesh(triangles);

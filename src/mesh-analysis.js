@@ -64,7 +64,7 @@ export function analyzeMesh(triangles) {
     unpairedDirected,
     degenerate,
     signedVolume: signedVolume6 / 6,
-    watertight: openEdges === 0 && nonManifoldEdges === 0 && degenerate === 0,
+    watertight: openEdges === 0 && nonManifoldEdges === 0 && unpairedDirected === 0 && degenerate === 0,
   };
 }
 

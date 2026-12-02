@@ -3,10 +3,10 @@
 
 import http from 'node:http';
 import { createReadStream, statSync } from 'node:fs';
-import { extname, join, normalize } from 'node:path';
+import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -25,11 +25,21 @@ const portIdx = process.argv.indexOf('--port');
 const port = portIdx >= 0 ? Number(process.argv[portIdx + 1]) : Number(process.env.PORT || 5173);
 
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost');
-  let pathname = decodeURIComponent(url.pathname);
+  // Parse the raw origin-form target before decoding. URL parsing normalizes
+  // dot segments too early, and malformed percent escapes must never crash
+  // the one-process dev server.
+  const rawTarget = typeof req.url === 'string' ? req.url : '/';
+  const rawPath = rawTarget.split(/[?#]/, 1)[0] || '/';
+  let pathname;
+  try {
+    pathname = decodeURIComponent(rawPath);
+  } catch {
+    res.writeHead(400).end('bad request');
+    return;
+  }
   if (pathname === '/') pathname = '/index.html';
-  const filePath = normalize(join(root, pathname));
-  if (!filePath.startsWith(root)) {
+  const filePath = resolve(root, `.${pathname}`);
+  if (filePath !== root && !filePath.startsWith(root + sep)) {
     res.writeHead(403).end('forbidden');
     return;
   }
