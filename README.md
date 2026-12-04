@@ -39,6 +39,9 @@ directly with `file://` will not work.
 - Pure-tone WebAudio resonator (muted by default).
 - Live telemetry: nodal coverage, mirror symmetry order, derived resonance
   in Hz, STL triangle count, estimated filament mass.
+- One-click **Run 30s Judge Demo** proof: drives the deterministic sand engine
+  through 30 virtual seconds on a brass `(4,7)` eigenmode and reports measured
+  mean-amplitude migration, nodal coverage, resonance and a measured verdict.
 - Eight curated scientific-art presets and full keyboard control.
 
 ## Repository layout

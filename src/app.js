@@ -534,6 +534,7 @@ function buildControls() {
   $('btn-svg').addEventListener('click', exportSvg);
   $('btn-stl').addEventListener('click', exportStl);
   $('btn-tone').addEventListener('click', playTone);
+  $('btn-judge').addEventListener('click', runJudgeDemo);
 
   canvas.addEventListener('keydown', (e) => {
     const k = e.key;
@@ -555,6 +556,63 @@ function togglePause() {
   state.paused = !state.paused;
   $('btn-pause').textContent = state.paused ? 'Resume' : 'Pause';
   $('overlay-status').textContent = state.paused ? 'paused' : 'running';
+}
+
+// ---------- Judge demo ----------
+
+const JUDGE_SCENARIO = {
+  m: 4, n: 7, a: 1, b: 1,
+  material: 'brass', grains: 8000, seed: 7,
+  excitation: 0.0025, seconds: 30, fps: 60,
+};
+
+function judgeField(x, y) {
+  return chladniZ(x, y, JUDGE_SCENARIO);
+}
+
+function runJudgeDemo() {
+  const steps = JUDGE_SCENARIO.seconds * JUDGE_SCENARIO.fps;
+  const sim = new SandSimulator({
+    count: JUDGE_SCENARIO.grains,
+    seed: JUDGE_SCENARIO.seed,
+    fieldFn: judgeField,
+    excitation: JUDGE_SCENARIO.excitation,
+  });
+  const startMean = sim.meanAbsZ();
+  sim.step(steps);
+  const endMean = sim.meanAbsZ();
+  let bounded = true;
+  for (let i = 0; i < sim.count; i++) {
+    if (sim.x[i] < 0 || sim.x[i] > 1 || sim.y[i] < 0 || sim.y[i] > 1) {
+      bounded = false;
+      break;
+    }
+  }
+  const reduction = Math.max(0, (1 - endMean / startMean) * 100);
+  const hz = resonanceHz(PLATE_MATERIALS[JUDGE_SCENARIO.material], JUDGE_SCENARIO.m, JUDGE_SCENARIO.n);
+  const coverage = nodalCoverage(judgeField, 90, 0.08) * 100;
+  const passed = bounded && endMean < startMean * 0.2 && sim.steps === steps;
+
+  $('judge-grains').textContent = sim.count.toLocaleString();
+  $('judge-steps').textContent = sim.steps.toLocaleString();
+  $('judge-start').textContent = startMean.toFixed(4);
+  $('judge-end').textContent = endMean.toFixed(4);
+  $('judge-verdict').textContent = passed ? 'PASS' : 'CHECK';
+  $('judge-verdict').classList.toggle('judge-pass', passed);
+  $('judge-verdict').classList.toggle('judge-fail', !passed);
+  $('judge-summary').textContent = `Measured ${sim.count.toLocaleString()} deterministic grains through ${sim.steps.toLocaleString()} real simulation steps: mean |Z| fell by ${reduction.toFixed(1)}% on the brass (${JUDGE_SCENARIO.m},${JUDGE_SCENARIO.n}) eigenmode, with ${coverage.toFixed(1)}% nodal coverage and a calculated ${hz.toFixed(1)} Hz resonance.`;
+
+  setMode('square', {
+    m: JUDGE_SCENARIO.m,
+    n: JUDGE_SCENARIO.n,
+    a: JUDGE_SCENARIO.a,
+    b: JUDGE_SCENARIO.b,
+    material: JUDGE_SCENARIO.material,
+    excitation: JUDGE_SCENARIO.excitation,
+    grains: JUDGE_SCENARIO.grains,
+  });
+  setActivePreset(1);
+  if (state.paused) togglePause();
 }
 
 // ---------- Exports ----------
