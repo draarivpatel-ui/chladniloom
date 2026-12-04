@@ -4,7 +4,7 @@
   "description": "Interactive acoustic-sculpture web studio: Chladni plate eigenmodes, harmonograph and superformula companion modes, pen-plotter SVG and watertight binary STL exporters.",
   "type": "module",
   "scripts": {
-    "test": "node --test test/harmonics.test.js test/physics.test.js test/serve.test.js test/sha256.test.js test/stl.test.js test/svg.test.js test/ui.test.js",
+    "test": "node --test test/harmonics.test.js test/physics.test.js test/serve.test.js test/sha256.test.js test/stl.test.js test/svg.test.js test/ui.test.js test/social-metadata.test.mjs",
     "audit": "node scripts/cdp-audit.mjs",
     "serve": "node scripts/serve.mjs"
   },
