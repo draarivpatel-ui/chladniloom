@@ -2,7 +2,7 @@
 
 An interactive acoustic-sculpture web studio. It simulates the physics of a
 vibrating Chladni plate in real time, drives thousands of virtual sand grains
-onto the nodal curves, and turns the resulting figures into fabrication-ready
+onto the nodal curves, and turns the resulting figures into fabrication
 artifacts: pen-plotter/laser-cutter SVG and watertight binary STL relief
 medallions for 3D printing. Companion modes cover circular plate eigenmodes,
 Lissajous figures, damped harmonograph pendulums, and the Gielis superformula.
@@ -78,9 +78,20 @@ directly with `file://` will not work.
   static frame repaints at one tenth of display rate instead of recomputing
   and drawing 8,000 identical grains sixty times per second.
 
+## Honest fabrication status
+
+The SVG and STL outputs are generated CAD artifacts, not physically validated
+production parts. No medallion, plotter sheet, laser-cut plate, or acoustic
+plate built from this exact repository has been fabricated or bench tested by
+the author. Watertightness and manifold claims are computational mesh checks.
+Resonance, filament mass and sand-transport numbers are model estimates. Before
+cutting or printing, a human operator must inspect the exported geometry and
+verify machine-specific material, thickness, speed, power, slicing and safety
+settings.
+
 ## Verification
 
-`npm test` runs 141 dependency-free Node tests covering eigenmode identities,
+`npm test` runs dependency-free Node tests covering eigenmode identities,
 full-precision Bessel zeros, recurrence behavior at high arguments, circular
 rim nodality, deterministic sand transport, disk-masked coverage, SVG XML and
 provenance integrity, binary STL structure, manifold edges, signed volume and

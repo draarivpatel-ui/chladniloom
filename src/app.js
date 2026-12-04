@@ -280,7 +280,8 @@ function drawFrame() {
     ctx.strokeStyle = 'rgba(212,180,131,0.16)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    for (const [x, y] of trace.pts) ctx.lineTo(x * W, y * H);
+    ctx.moveTo(trace.pts[0][0] * W, trace.pts[0][1] * H);
+    for (const [x, y] of trace.pts.slice(1)) ctx.lineTo(x * W, y * H);
     ctx.stroke();
     const head = Math.min(trace.head, trace.pts.length);
     if (head > 1) {
@@ -302,7 +303,8 @@ function drawFrame() {
   }
 }
 
-function tick() {
+let lastPausedPaint = 0;
+function tick(now = 0) {
   if (!state.paused) {
     if (isPlateMode() && sand) {
       sand.step(1);
@@ -315,7 +317,11 @@ function tick() {
       }
     }
   }
-  drawFrame();
+  const pausedPlate = state.paused && isPlateMode();
+  if (!pausedPlate || now - lastPausedPaint >= 100) {
+    drawFrame();
+    if (pausedPlate) lastPausedPaint = now;
+  }
   requestAnimationFrame(tick);
 }
 

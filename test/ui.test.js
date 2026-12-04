@@ -71,3 +71,20 @@ test('print stylesheet makes a light noninteractive fabrication sheet', () => {
 test('field edits replace the live sand field and invalidate its cached gradient', () => {
   assert.match(app, /if \(all\) \{[\s\S]{0,160}sand\.setFieldFn\(fieldFn\(\)\)/);
 });
+
+test('paused plate repaint is throttled instead of full-rate canvas churn', () => {
+  assert.match(app, /lastPausedPaint/);
+  assert.match(app, /now - lastPausedPaint >= 100/);
+  assert.match(app, /if \(pausedPlate\) lastPausedPaint = now/);
+});
+
+test('dim parametric guide starts at the first curve point', () => {
+  assert.match(app, /ctx\.moveTo\(trace\.pts\[0\]\[0\] \* W, trace\.pts\[0\]\[1\] \* H\);\s*for \(const \[x, y\] of trace\.pts\.slice\(1\)\)/);
+});
+
+test('fabrication outputs carry an explicit unvalidated prototype disclaimer', () => {
+  const readme = readFileSync(join(root, 'README.md'), 'utf8');
+  assert.match(readme, /not physically validated\s+production parts/i);
+  assert.match(readme, /has been fabricated or bench tested/i);
+  assert.match(readme, /model estimates/i);
+});
